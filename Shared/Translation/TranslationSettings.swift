@@ -10,6 +10,7 @@ import Foundation
 enum TranslationSettings {
     enum Key {
         static let targetLanguage = "Translation.targetLanguage"
+        static let engineKind = "Translation.engineKind"
         static let selectedModel = "Translation.selectedModel"
         static let autoTranslate = "Translation.autoTranslate"
         static let preTranslateNext = "Translation.preTranslateNext"
@@ -49,6 +50,17 @@ enum TranslationSettings {
         }
         set {
             UserDefaults.standard.set(newValue.code, forKey: Key.targetLanguage)
+        }
+    }
+
+    /// Which engine family the user picked (auto = best available).
+    static var engineKind: TranslationEngineKind {
+        get {
+            let raw = UserDefaults.standard.string(forKey: Key.engineKind)
+            return raw.flatMap(TranslationEngineKind.init(rawValue:)) ?? .auto
+        }
+        set {
+            UserDefaults.standard.set(newValue.rawValue, forKey: Key.engineKind)
         }
     }
 

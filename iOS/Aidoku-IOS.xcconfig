@@ -6,3 +6,7 @@
 //
 
 #include "../Shared/Aidoku.xcconfig"
+
+// Translation.framework ships with iOS 17.4+; weak-link so the app still
+// launches on older iOS versions (all uses are availability-guarded).
+OTHER_LDFLAGS = $(inherited) -weak_framework Translation -weak_framework _Translation_SwiftUI

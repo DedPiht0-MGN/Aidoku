@@ -1314,8 +1314,19 @@ extension ReaderViewController {
         translationViewModel.refreshMode()
 
         // when switching to a translated mode without a finished translation,
-        // start translating right away
-        if mode != .original && !TranslationManager.shared.hasCompleteTranslation(id: currentTranslationChapterID) {
+        // start translating right away (checking the disk cache first so an
+        // existing translation is never redone)
+        guard mode != .original else { return }
+        let chapterID = currentTranslationChapterID
+        Task {
+            await TranslationManager.shared.preload(id: chapterID)
+            guard
+                chapterID == currentTranslationChapterID,
+                !TranslationManager.shared.hasCompleteTranslation(id: chapterID),
+                !TranslationManager.shared.isTranslating(id: chapterID)
+            else {
+                return
+            }
             startTranslatingCurrentChapter()
         }
     }

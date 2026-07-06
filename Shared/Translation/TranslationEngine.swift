@@ -33,16 +33,56 @@ protocol TranslationEngine: Sendable {
     func translate(_ text: String, request: TranslationRequest) async throws -> String
 }
 
+/// Engine family choice persisted in settings.
+enum TranslationEngineKind: String, Sendable {
+    /// Pick the best available engine automatically.
+    case auto
+    /// Apple's Translation framework (fast, language packs).
+    case appleTranslation
+    /// The system Apple Intelligence model (FoundationModels).
+    case appleIntelligence
+    /// A downloaded GGUF model via llama.cpp.
+    case gguf
+}
+
 enum TranslationEngineFactory {
     /// The engine matching current user settings, or nil when nothing is available.
     static func currentEngine() -> (any TranslationEngine)? {
-        // downloaded gguf model via llama.cpp runtime, if selected and present
-        if let modelFile = TranslationSettings.selectedModelFile {
-            if let engine = LlamaTranslationEngine.make(modelFile: modelFile) {
-                return engine
+        switch TranslationSettings.engineKind {
+            case .appleTranslation:
+                appleTranslationEngine()
+            case .appleIntelligence:
+                foundationModelsEngine()
+            case .gguf:
+                llamaEngine()
+            case .auto:
+                // fast + highest quality for common pairs when the pack is
+                // already installed; otherwise the user's model, then the
+                // system LLM, then a downloadable pack
+                appleTranslationEngine(requireInstalled: true)
+                    ?? llamaEngine()
+                    ?? foundationModelsEngine()
+                    ?? appleTranslationEngine()
+        }
+    }
+
+    private static func appleTranslationEngine(requireInstalled: Bool = false) -> (any TranslationEngine)? {
+        #if canImport(Translation) && canImport(UIKit)
+        if #available(iOS 18.0, *) {
+            switch AppleTranslationEngine.cachedStatus {
+                case .installed:
+                    return AppleTranslationEngine()
+                case .downloadable, .unknown:
+                    return requireInstalled ? nil : AppleTranslationEngine()
+                case .unsupported:
+                    return nil
             }
         }
-        // system model (Apple Intelligence) fallback
+        #endif
+        return nil
+    }
+
+    private static func foundationModelsEngine() -> (any TranslationEngine)? {
         #if canImport(FoundationModels)
         if #available(iOS 26.0, macOS 26.0, *) {
             if FoundationModelsTranslationEngine.isSupported {
@@ -51,6 +91,11 @@ enum TranslationEngineFactory {
         }
         #endif
         return nil
+    }
+
+    private static func llamaEngine() -> (any TranslationEngine)? {
+        guard let modelFile = TranslationSettings.selectedModelFile else { return nil }
+        return LlamaTranslationEngine.make(modelFile: modelFile)
     }
 
     /// Whether any engine can run on this device right now.

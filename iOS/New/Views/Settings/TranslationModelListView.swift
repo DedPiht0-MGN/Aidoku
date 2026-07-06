@@ -2,48 +2,31 @@
 //  TranslationModelListView.swift
 //  Aidoku
 //
-//  Management screen for local translation models: engine selection,
-//  downloads with progress, updates, removal, and cache cleanup.
+//  Management screen for translation engines and local models: engine
+//  selection (Apple Translate / Apple Intelligence / GGUF), downloads with
+//  progress, language pack downloads, updates, removal, and cache cleanup.
 //
 
 import SwiftUI
+#if canImport(Translation)
+import Translation
+#endif
 
 struct TranslationModelListView: View {
     @ObservedObject private var modelManager = TranslationModelManager.shared
 
+    @State private var engineKind: TranslationEngineKind = TranslationSettings.engineKind
     @State private var selectedModelFile: String? = TranslationSettings.selectedModelFile
+    @State private var applePackStatus: String = ""
     @State private var cacheSize: Int64 = 0
     @State private var showClearCacheConfirm = false
+    @State private var preparingPack = false
 
     var body: some View {
         List {
             engineSection
-
-            let installedModels = TranslationModelManager.catalog.filter { modelManager.isInstalled($0) }
-            let availableModels = TranslationModelManager.catalog.filter { !modelManager.isInstalled($0) }
-
-            if !installedModels.isEmpty {
-                Section {
-                    ForEach(installedModels) { model in
-                        installedRow(model)
-                    }
-                } header: {
-                    Text(NSLocalizedString("INSTALLED_MODELS"))
-                } footer: {
-                    if !LlamaTranslationEngine.runtimeAvailable {
-                        Text(NSLocalizedString("TRANSLATION_RUNTIME_MISSING_INFO"))
-                    }
-                }
-            }
-
-            if !availableModels.isEmpty {
-                Section(NSLocalizedString("AVAILABLE_MODELS")) {
-                    ForEach(availableModels) { model in
-                        availableRow(model)
-                    }
-                }
-            }
-
+            installedSection
+            availableSection
             cacheSection
         }
         .navigationTitle(NSLocalizedString("TRANSLATION_MODELS"))
@@ -53,6 +36,7 @@ struct TranslationModelListView: View {
         .task {
             modelManager.refreshInstalled()
             cacheSize = await TranslationCache.shared.totalSize()
+            await refreshApplePackStatus()
         }
         .confirmationDialog(
             NSLocalizedString("CLEAR_TRANSLATION_CACHE"),
@@ -73,26 +57,19 @@ struct TranslationModelListView: View {
 
     private var engineSection: some View {
         Section {
-            Button {
-                selectedModelFile = nil
-                TranslationSettings.selectedModelFile = nil
-                NotificationCenter.default.post(name: .translationConfigChanged, object: nil)
-            } label: {
-                HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(NSLocalizedString("TRANSLATION_APPLE_INTELLIGENCE"))
-                        Text(appleIntelligenceStatus)
-                            .font(.footnote)
-                            .foregroundColor(.secondary)
-                    }
-                    Spacer()
-                    if selectedModelFile == nil {
-                        Image(systemName: "checkmark")
-                            .foregroundStyle(.tint)
-                    }
-                }
-            }
-            .foregroundStyle(.primary)
+            engineRow(
+                kind: .auto,
+                title: NSLocalizedString("TRANSLATION_ENGINE_AUTO"),
+                subtitle: NSLocalizedString("TRANSLATION_ENGINE_AUTO_INFO"),
+                enabled: true
+            )
+            appleTranslateRow
+            engineRow(
+                kind: .appleIntelligence,
+                title: NSLocalizedString("TRANSLATION_APPLE_INTELLIGENCE"),
+                subtitle: appleIntelligenceStatus,
+                enabled: appleIntelligenceSupported
+            )
         } header: {
             Text(NSLocalizedString("TRANSLATION_ENGINE"))
         } footer: {
@@ -100,41 +77,123 @@ struct TranslationModelListView: View {
         }
     }
 
-    private var appleIntelligenceStatus: String {
-        #if canImport(FoundationModels)
-        if #available(iOS 26.0, macOS 26.0, *) {
-            return FoundationModelsTranslationEngine.unavailabilityReason
-                ?? NSLocalizedString("TRANSLATION_AI_READY")
-        }
-        #endif
-        return NSLocalizedString("TRANSLATION_AI_REQUIRES_OS")
-    }
-
-    // MARK: - Rows
-
-    private func installedRow(_ model: TranslationModelInfo) -> some View {
+    private func engineRow(kind: TranslationEngineKind, title: String, subtitle: String, enabled: Bool) -> some View {
         Button {
-            guard LlamaTranslationEngine.runtimeAvailable else { return }
-            selectedModelFile = model.file
-            TranslationSettings.selectedModelFile = model.file
-            NotificationCenter.default.post(name: .translationConfigChanged, object: nil)
+            selectEngine(kind)
         } label: {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(model.name)
-                    Text(installedSubtitle(model))
+                    Text(title)
+                    Text(subtitle)
                         .font(.footnote)
                         .foregroundColor(.secondary)
                 }
                 Spacer()
-                if modelManager.updateAvailable(for: model) {
-                    Button(NSLocalizedString("UPDATE")) {
-                        modelManager.update(model)
+                if engineKind == kind {
+                    Image(systemName: "checkmark")
+                        .foregroundStyle(.tint)
+                }
+            }
+        }
+        .foregroundStyle(.primary)
+        .disabled(!enabled)
+    }
+
+    private var appleTranslateRow: some View {
+        HStack {
+            Button {
+                selectEngine(.appleTranslation)
+            } label: {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(NSLocalizedString("TRANSLATION_APPLE_TRANSLATE"))
+                    Text(applePackStatus)
+                        .font(.footnote)
+                        .foregroundColor(.secondary)
+                }
+            }
+            .foregroundStyle(.primary)
+            .disabled(!appleTranslateSelectable)
+
+            Spacer()
+
+            if applePackNeedsDownload {
+                if preparingPack {
+                    ProgressView()
+                        .progressViewStyle(.circular)
+                } else {
+                    Button(NSLocalizedString("DOWNLOAD_LANGUAGE_PACK")) {
+                        downloadLanguagePack()
                     }
                     .buttonStyle(.bordered)
                     .font(.footnote)
                 }
-                if selectedModelFile == model.file {
+            }
+            if engineKind == .appleTranslation {
+                Image(systemName: "checkmark")
+                    .foregroundStyle(.tint)
+            }
+        }
+    }
+
+    // MARK: - Models Sections
+
+    private var installedSection: some View {
+        Group {
+            let installedFiles = modelManager.installed.keys.sorted()
+            if !installedFiles.isEmpty {
+                Section {
+                    ForEach(installedFiles, id: \.self) { file in
+                        installedRow(file: file)
+                    }
+                } header: {
+                    Text(NSLocalizedString("INSTALLED_MODELS"))
+                } footer: {
+                    if !LlamaTranslationEngine.runtimeAvailable {
+                        Text(NSLocalizedString("TRANSLATION_RUNTIME_MISSING_INFO"))
+                    }
+                }
+            }
+        }
+    }
+
+    private var availableSection: some View {
+        Group {
+            let availableModels = TranslationModelManager.catalog.filter { !modelManager.isInstalled($0) }
+            if !availableModels.isEmpty {
+                Section(NSLocalizedString("AVAILABLE_MODELS")) {
+                    ForEach(availableModels) { model in
+                        availableRow(model)
+                    }
+                }
+            }
+        }
+    }
+
+    private func installedRow(file: String) -> some View {
+        let catalogEntry = TranslationModelManager.catalogEntry(forFile: file)
+        let isSelected = engineKind == .gguf && selectedModelFile == file
+        return Button {
+            guard LlamaTranslationEngine.runtimeAvailable else { return }
+            selectedModelFile = file
+            TranslationSettings.selectedModelFile = file
+            selectEngine(.gguf)
+        } label: {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(catalogEntry?.name ?? file)
+                    Text(installedSubtitle(file: file, catalogEntry: catalogEntry))
+                        .font(.footnote)
+                        .foregroundColor(.secondary)
+                }
+                Spacer()
+                if let catalogEntry, modelManager.updateAvailable(for: catalogEntry) {
+                    Button(NSLocalizedString("UPDATE")) {
+                        modelManager.update(catalogEntry)
+                    }
+                    .buttonStyle(.bordered)
+                    .font(.footnote)
+                }
+                if isSelected {
                     Image(systemName: "checkmark")
                         .foregroundStyle(.tint)
                 }
@@ -143,9 +202,13 @@ struct TranslationModelListView: View {
         .foregroundStyle(.primary)
         .contextMenu {
             Button(role: .destructive) {
-                modelManager.remove(model)
+                modelManager.remove(file: file)
                 selectedModelFile = TranslationSettings.selectedModelFile
-                NotificationCenter.default.post(name: .translationConfigChanged, object: nil)
+                if selectedModelFile == nil && engineKind == .gguf {
+                    selectEngine(.auto)
+                } else {
+                    NotificationCenter.default.post(name: .translationConfigChanged, object: nil)
+                }
             } label: {
                 Label(NSLocalizedString("REMOVE"), systemImage: "trash")
             }
@@ -163,6 +226,9 @@ struct TranslationModelListView: View {
             Spacer()
             if let progress = modelManager.downloadProgress[model.file] {
                 HStack(spacing: 8) {
+                    Text(progress, format: .percent.precision(.fractionLength(0)))
+                        .font(.caption.monospacedDigit())
+                        .foregroundColor(.secondary)
                     ProgressView(value: progress)
                         .progressViewStyle(.circular)
                     Button {
@@ -204,18 +270,94 @@ struct TranslationModelListView: View {
         }
     }
 
-    // MARK: - Helpers
+    // MARK: - Actions
 
-    private func installedSubtitle(_ model: TranslationModelInfo) -> String {
-        var parts: [String] = []
-        if let size = modelManager.installedSize(of: model) {
-            parts.append(ByteCountFormatter.string(fromByteCount: size, countStyle: .file))
+    private func selectEngine(_ kind: TranslationEngineKind) {
+        engineKind = kind
+        TranslationSettings.engineKind = kind
+        NotificationCenter.default.post(name: .translationConfigChanged, object: nil)
+    }
+
+    private func downloadLanguagePack() {
+        #if canImport(Translation)
+        guard #available(iOS 18.0, *) else { return }
+        preparingPack = true
+        Task {
+            let target = Locale.Language(identifier: TranslationSettings.targetLanguage.code)
+            try? await AppleTranslationHost.shared.prepareLanguagePack(target: target)
+            await refreshApplePackStatus()
+            preparingPack = false
         }
-        parts.append(String(
-            format: NSLocalizedString("TRANSLATION_MEMORY_%@"),
-            ByteCountFormatter.string(fromByteCount: model.estimatedMemoryBytes, countStyle: .memory)
-        ))
-        parts.append(String(format: NSLocalizedString("%@_LANGUAGES"), model.languages))
+        #endif
+    }
+
+    private func refreshApplePackStatus() async {
+        #if canImport(Translation)
+        if #available(iOS 18.0, *) {
+            await AppleTranslationEngine.refreshAvailability()
+            applePackStatus = switch AppleTranslationEngine.cachedStatus {
+                case .installed: NSLocalizedString("TRANSLATION_AT_INSTALLED")
+                case .downloadable: NSLocalizedString("TRANSLATION_AT_NEEDS_DOWNLOAD")
+                case .unsupported: NSLocalizedString("TRANSLATION_AT_UNSUPPORTED")
+                case .unknown: NSLocalizedString("UNKNOWN")
+            }
+            return
+        }
+        #endif
+        applePackStatus = NSLocalizedString("TRANSLATION_AT_REQUIRES_OS")
+    }
+
+    // MARK: - Status Helpers
+
+    private var appleTranslateSelectable: Bool {
+        #if canImport(Translation)
+        if #available(iOS 18.0, *) {
+            return AppleTranslationEngine.cachedStatus != .unsupported
+        }
+        #endif
+        return false
+    }
+
+    private var applePackNeedsDownload: Bool {
+        #if canImport(Translation)
+        if #available(iOS 18.0, *) {
+            return AppleTranslationEngine.cachedStatus == .downloadable
+        }
+        #endif
+        return false
+    }
+
+    private var appleIntelligenceSupported: Bool {
+        #if canImport(FoundationModels)
+        if #available(iOS 26.0, macOS 26.0, *) {
+            return FoundationModelsTranslationEngine.isSupported
+        }
+        #endif
+        return false
+    }
+
+    private var appleIntelligenceStatus: String {
+        #if canImport(FoundationModels)
+        if #available(iOS 26.0, macOS 26.0, *) {
+            return FoundationModelsTranslationEngine.unavailabilityReason
+                ?? NSLocalizedString("TRANSLATION_AI_READY")
+        }
+        #endif
+        return NSLocalizedString("TRANSLATION_AI_REQUIRES_OS")
+    }
+
+    private func installedSubtitle(file: String, catalogEntry: TranslationModelInfo?) -> String {
+        var parts: [String] = []
+        if let size = modelManager.installedSize(ofFile: file) {
+            parts.append(ByteCountFormatter.string(fromByteCount: size, countStyle: .file))
+            parts.append(String(
+                format: NSLocalizedString("TRANSLATION_MEMORY_%@"),
+                ByteCountFormatter.string(fromByteCount: Int64(Double(size) * 1.25), countStyle: .memory)
+            ))
+        }
+        if let catalogEntry {
+            parts.append(String(format: NSLocalizedString("%@_LANGUAGES"), catalogEntry.languages))
+        }
         return parts.joined(separator: " · ")
     }
 

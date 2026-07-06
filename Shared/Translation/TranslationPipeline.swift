@@ -112,6 +112,29 @@ actor TranslationPipeline {
         }
 
         do {
+            // a finished translation in the cache means there is nothing to do —
+            // don't touch the network or the engine
+            let language = TranslationSettings.targetLanguage.code
+            let cached = await TranslationCache.shared.loadAny(
+                id: id,
+                language: language,
+                preferredModelVersion: TranslationEngineFactory.currentModelKey()
+            )
+            if let cached, cached.isComplete {
+                await MainActor.run {
+                    TranslationProgressCenter.shared.update(
+                        id,
+                        progress: TranslationJobProgress(
+                            status: .finished,
+                            completedChunks: cached.totalChunks,
+                            totalChunks: cached.totalChunks
+                        )
+                    )
+                    NotificationCenter.default.post(name: .translationFinished, object: id)
+                }
+                return
+            }
+
             guard let engine = currentEngine() else {
                 throw TranslationError.engineUnavailable
             }
@@ -173,7 +196,7 @@ actor TranslationPipeline {
     }
 
     private func currentEngine() -> (any TranslationEngine)? {
-        let key = "\(TranslationSettings.selectedModelFile ?? "system")"
+        let key = "\(TranslationSettings.engineKind.rawValue)|\(TranslationSettings.selectedModelFile ?? "-")"
         if let cachedEngine, cachedEngineKey == key {
             return cachedEngine
         }

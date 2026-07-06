@@ -34,8 +34,54 @@ struct TranslationModelInfo: Identifiable, Hashable, Sendable {
 final class TranslationModelManager: NSObject, ObservableObject {
     static let shared = TranslationModelManager()
 
-    /// Curated catalog of instruction-tuned models with strong multilingual support.
+    /// Curated catalog of instruction-tuned models with strong multilingual
+    /// support, ordered by recommendation. Download URLs are pinned to
+    /// verified files.
     static let catalog: [TranslationModelInfo] = [
+        TranslationModelInfo(
+            file: "Qwen_Qwen3-1.7B-Q4_K_M.gguf",
+            name: "Qwen 3 1.7B",
+            version: 1,
+            downloadURL: URL(
+                string: "https://huggingface.co/bartowski/Qwen_Qwen3-1.7B-GGUF/resolve/main/Qwen_Qwen3-1.7B-Q4_K_M.gguf"
+            ),
+            downloadSize: 1_282_439_584,
+            languages: "119",
+            info: "Apache 2.0"
+        ),
+        TranslationModelInfo(
+            file: "Vikhr-Llama-3.2-1B-Q4_K_M.gguf",
+            name: "Vikhr 1B (Русский)",
+            version: 1,
+            downloadURL: URL(
+                string: "https://huggingface.co/Vikhrmodels/Vikhr-Llama-3.2-1B-instruct-GGUF/resolve/main/Vikhr-Llama-3.2-1B-Q4_K_M.gguf"
+            ),
+            downloadSize: 808_000_000,
+            languages: "RU/EN",
+            info: "Llama 3.2 license"
+        ),
+        TranslationModelInfo(
+            file: "google_gemma-3-4b-it-Q4_K_M.gguf",
+            name: "Gemma 3 4B",
+            version: 1,
+            downloadURL: URL(
+                string: "https://huggingface.co/bartowski/google_gemma-3-4b-it-GGUF/resolve/main/google_gemma-3-4b-it-Q4_K_M.gguf"
+            ),
+            downloadSize: 2_489_758_112,
+            languages: "140",
+            info: "Gemma license"
+        ),
+        TranslationModelInfo(
+            file: "google_gemma-3-1b-it-Q4_K_M.gguf",
+            name: "Gemma 3 1B",
+            version: 1,
+            downloadURL: URL(
+                string: "https://huggingface.co/bartowski/google_gemma-3-1b-it-GGUF/resolve/main/google_gemma-3-1b-it-Q4_K_M.gguf"
+            ),
+            downloadSize: 806_058_496,
+            languages: "35",
+            info: "Gemma license"
+        ),
         TranslationModelInfo(
             file: "qwen2.5-1.5b-instruct-q4_k_m.gguf",
             name: "Qwen 2.5 1.5B",
@@ -46,41 +92,13 @@ final class TranslationModelManager: NSObject, ObservableObject {
             downloadSize: 1_120_000_000,
             languages: "29",
             info: "Apache 2.0"
-        ),
-        TranslationModelInfo(
-            file: "qwen2.5-3b-instruct-q4_k_m.gguf",
-            name: "Qwen 2.5 3B",
-            version: 1,
-            downloadURL: URL(
-                string: "https://huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF/resolve/main/qwen2.5-3b-instruct-q4_k_m.gguf"
-            ),
-            downloadSize: 2_100_000_000,
-            languages: "29",
-            info: "Qwen Research"
-        ),
-        TranslationModelInfo(
-            file: "gemma-2-2b-it-Q4_K_M.gguf",
-            name: "Gemma 2 2B",
-            version: 1,
-            downloadURL: URL(
-                string: "https://huggingface.co/bartowski/gemma-2-2b-it-GGUF/resolve/main/gemma-2-2b-it-Q4_K_M.gguf"
-            ),
-            downloadSize: 1_710_000_000,
-            languages: "9+",
-            info: "Gemma license"
-        ),
-        TranslationModelInfo(
-            file: "Llama-3.2-1B-Instruct-Q4_K_M.gguf",
-            name: "Llama 3.2 1B",
-            version: 1,
-            downloadURL: URL(
-                string: "https://huggingface.co/bartowski/Llama-3.2-1B-Instruct-GGUF/resolve/main/Llama-3.2-1B-Instruct-Q4_K_M.gguf"
-            ),
-            downloadSize: 810_000_000,
-            languages: "8",
-            info: "Llama 3.2 license"
         )
     ]
+
+    /// Catalog entry for an installed file, if it is (still) in the catalog.
+    static func catalogEntry(forFile file: String) -> TranslationModelInfo? {
+        catalog.first { $0.file == file }
+    }
 
     /// Download progress per model file (0...1).
     @Published private(set) var downloadProgress: [String: Double] = [:]
@@ -213,13 +231,25 @@ final class TranslationModelManager: NSObject, ObservableObject {
     // MARK: - Remove / Update
 
     func remove(_ model: TranslationModelInfo) {
+        remove(file: model.file)
+    }
+
+    /// Remove an installed model by file name (works for models that are no
+    /// longer part of the catalog too).
+    func remove(file: String) {
         let dir = Self.modelsDirectory()
-        try? FileManager.default.removeItem(at: dir.appendingPathComponent(model.file))
-        try? FileManager.default.removeItem(at: dir.appendingPathComponent(model.file + ".json"))
-        if TranslationSettings.selectedModelFile == model.file {
+        try? FileManager.default.removeItem(at: dir.appendingPathComponent(file))
+        try? FileManager.default.removeItem(at: dir.appendingPathComponent(file + ".json"))
+        if TranslationSettings.selectedModelFile == file {
             TranslationSettings.selectedModelFile = nil
         }
         refreshInstalled()
+    }
+
+    /// Size on disk of an installed model file.
+    func installedSize(ofFile file: String) -> Int64? {
+        guard let url = Self.installedModelURL(fileName: file) else { return nil }
+        return (try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? NSNumber)?.int64Value
     }
 
     func update(_ model: TranslationModelInfo) {

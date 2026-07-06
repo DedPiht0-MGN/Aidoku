@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		C005875AB3E44D398326C1A8 /* AppleTranslationEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2EE0669C04D404180B9BBC3 /* AppleTranslationEngine.swift */; };
 		F0A87845524A4E3C8056CF5A /* llama.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = FC19A6687DE348E792AD57FF /* llama.xcframework */; };
 		F4015E6571C9488289AD934F /* llama.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = FC19A6687DE348E792AD57FF /* llama.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		002C0AC12EC0F44D0071CE82 /* LAPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 002C0AC02EC0F44D0071CE82 /* LAPolicy.swift */; };
@@ -639,6 +640,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		F2EE0669C04D404180B9BBC3 /* AppleTranslationEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleTranslationEngine.swift; sourceTree = "<group>"; };
 		FC19A6687DE348E792AD57FF /* llama.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = llama.xcframework; path = Frameworks/llama.xcframework; sourceTree = "<group>"; };
 		002C0AC02EC0F44D0071CE82 /* LAPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LAPolicy.swift; sourceTree = "<group>"; };
 		04B48CF72CD6835D00F719D0 /* ShikimoriTracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShikimoriTracker.swift; sourceTree = "<group>"; };
@@ -1229,6 +1231,7 @@
 			isa = PBXGroup;
 			children = (
 				D4266F5E849F4938AF84ADA4 /* FoundationModelsTranslationEngine.swift */,
+				F2EE0669C04D404180B9BBC3 /* AppleTranslationEngine.swift */,
 				E342A2F4979E45F1941C4235 /* LlamaTranslationEngine.swift */,
 			);
 			path = Engines;
@@ -2668,6 +2671,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C005875AB3E44D398326C1A8 /* AppleTranslationEngine.swift in Sources */,
 				CE2B0B91B15D4AD793FC7646 /* TranslationTypes.swift in Sources */,
 				F8E4FEA0D33C4E7AAEFC67B2 /* TranslationSettings.swift in Sources */,
 				A0F84E03D615418D8780FBC2 /* ChunkProcessor.swift in Sources */,

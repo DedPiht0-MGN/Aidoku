@@ -700,3 +700,11 @@
 "TRANSLATION_ERROR_EMPTY_CHAPTER" = "В этой главе нет текста для перевода.";
 "TRANSLATION_ERROR_CANCELLED" = "Перевод отменён.";
 "TRANSLATION_ERROR_GENERATION_%@" = "Ошибка перевода: %@";
+"TRANSLATION_APPLE_TRANSLATE" = "Apple Переводчик";
+"TRANSLATION_ENGINE_AUTO" = "Автоматически";
+"TRANSLATION_ENGINE_AUTO_INFO" = "Предпочитает Apple Переводчик, если языковой пакет установлен";
+"TRANSLATION_AT_INSTALLED" = "Языковой пакет установлен — быстрый офлайн-перевод";
+"TRANSLATION_AT_NEEDS_DOWNLOAD" = "Требуется загрузка языкового пакета";
+"TRANSLATION_AT_UNSUPPORTED" = "Языковая пара не поддерживается";
+"TRANSLATION_AT_REQUIRES_OS" = "Требуется iOS 18 или новее";
+"DOWNLOAD_LANGUAGE_PACK" = "Скачать";

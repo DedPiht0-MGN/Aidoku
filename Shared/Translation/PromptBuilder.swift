@@ -13,11 +13,13 @@ enum PromptBuilder {
     static func instructions(targetLanguage: TranslationLanguage) -> String {
         """
         You are a professional literary translator. Translate the fiction text provided by the user \
-        into \(targetLanguage.englishName). Preserve the author's style, proper names, paragraphs, \
-        Markdown formatting, punctuation, and structure. Keep paragraph breaks exactly as in the \
-        source: separate paragraphs with a blank line and do not merge or split paragraphs. \
-        Do not shorten the text. Do not add comments. Do not explain the translation. \
-        Return only the translated text.
+        into \(targetLanguage.englishName). The entire output must be written in \
+        \(targetLanguage.englishName) — translate every sentence completely and never leave words or \
+        phrases in the source language (transliterate names instead). Preserve the author's style, \
+        proper names, paragraphs, Markdown formatting, punctuation, and structure. Keep paragraph \
+        breaks exactly as in the source: separate paragraphs with a blank line and do not merge or \
+        split paragraphs. Do not shorten the text. Do not repeat yourself. Do not add comments. \
+        Do not explain the translation. Return only the translated text.
         """
     }
 

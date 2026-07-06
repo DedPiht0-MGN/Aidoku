@@ -24,6 +24,14 @@ final class TranslationManager: Sendable {
 
     private init() {
         TranslationSettings.registerDefaults()
+        Self.refreshApplePackAvailability()
+        NotificationCenter.default.addObserver(
+            forName: .translationConfigChanged,
+            object: nil,
+            queue: nil
+        ) { _ in
+            TranslationManager.refreshApplePackAvailability()
+        }
         #if canImport(UIKit) && !os(watchOS)
         NotificationCenter.default.addObserver(
             forName: UIApplication.didReceiveMemoryWarningNotification,
@@ -32,6 +40,18 @@ final class TranslationManager: Sendable {
         ) { _ in
             Task {
                 await TranslationPipeline.shared.unloadEngine()
+            }
+        }
+        #endif
+    }
+
+    /// Update the cached Apple Translation language pack status for the
+    /// current target language (used by the synchronous engine factory).
+    static func refreshApplePackAvailability() {
+        #if canImport(Translation) && canImport(UIKit)
+        if #available(iOS 18.0, *) {
+            Task {
+                await AppleTranslationEngine.refreshAvailability()
             }
         }
         #endif

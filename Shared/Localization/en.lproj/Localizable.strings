@@ -820,3 +820,11 @@
 "TRANSLATION_ERROR_EMPTY_CHAPTER" = "This chapter has no translatable text.";
 "TRANSLATION_ERROR_CANCELLED" = "Translation was cancelled.";
 "TRANSLATION_ERROR_GENERATION_%@" = "Translation failed: %@";
+"TRANSLATION_APPLE_TRANSLATE" = "Apple Translate";
+"TRANSLATION_ENGINE_AUTO" = "Automatic";
+"TRANSLATION_ENGINE_AUTO_INFO" = "Prefers Apple Translate when its language pack is installed";
+"TRANSLATION_AT_INSTALLED" = "Language pack installed — fast offline translation";
+"TRANSLATION_AT_NEEDS_DOWNLOAD" = "Language pack download required";
+"TRANSLATION_AT_UNSUPPORTED" = "Language pair is not supported";
+"TRANSLATION_AT_REQUIRES_OS" = "Requires iOS 18 or later";
+"DOWNLOAD_LANGUAGE_PACK" = "Download";

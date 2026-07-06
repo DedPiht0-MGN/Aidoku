@@ -106,6 +106,10 @@ actor LlamaTranslationEngine: TranslationEngine {
         var ctxParams = llama_context_default_params()
         ctxParams.n_ctx = contextSize
         ctxParams.n_batch = min(contextSize, 2048)
+        // use most of the CPU cores alongside the GPU
+        let threads = Int32(max(2, ProcessInfo.processInfo.activeProcessorCount - 2))
+        ctxParams.n_threads = threads
+        ctxParams.n_threads_batch = threads
         guard let ctx = llama_init_from_model(model, ctxParams) else {
             throw TranslationError.insufficientMemory
         }
@@ -116,8 +120,11 @@ actor LlamaTranslationEngine: TranslationEngine {
             throw TranslationError.generationFailed("sampler init failed")
         }
         defer { llama_sampler_free(sampler) }
+        // repetition penalties keep small models from looping on one word
+        llama_sampler_chain_add(sampler, llama_sampler_init_penalties(256, 1.15, 0.05, 0.0))
+        llama_sampler_chain_add(sampler, llama_sampler_init_top_p(0.95, 1))
         llama_sampler_chain_add(sampler, llama_sampler_init_min_p(0.05, 1))
-        llama_sampler_chain_add(sampler, llama_sampler_init_temp(0.3))
+        llama_sampler_chain_add(sampler, llama_sampler_init_temp(0.6))
         llama_sampler_chain_add(sampler, llama_sampler_init_dist(UInt32.random(in: .min ... .max)))
 
         // decode prompt, then generate token by token
@@ -161,6 +168,11 @@ actor LlamaTranslationEngine: TranslationEngine {
 
     /// Apply the model's built-in chat template, falling back to ChatML.
     private func buildChatPrompt(model: OpaquePointer, system: String, user: String) -> String {
+        // Qwen3 models default to a "thinking" preamble; disable it
+        var system = system
+        if modelVersion.lowercased().contains("qwen3") {
+            system += "\n/no_think"
+        }
         let fallback = """
         <|im_start|>system
         \(system)<|im_end|>
