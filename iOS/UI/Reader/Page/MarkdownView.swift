@@ -17,13 +17,22 @@ struct MarkdownView: View {
     let fontSize: CGFloat
     let lineSpacing: CGFloat
     let horizontalPadding: CGFloat
+    let verticalPadding: CGFloat?
 
-    init(_ markdownString: String, fontFamily: String = "System", fontSize: CGFloat = 18, lineSpacing: CGFloat = 8, horizontalPadding: CGFloat = 16) {
+    init(
+        _ markdownString: String,
+        fontFamily: String = "System",
+        fontSize: CGFloat = 18,
+        lineSpacing: CGFloat = 8,
+        horizontalPadding: CGFloat = 16,
+        verticalPadding: CGFloat? = nil
+    ) {
         self.markdownString = markdownString
         self.fontFamily = fontFamily
         self.fontSize = fontSize
         self.lineSpacing = lineSpacing
         self.horizontalPadding = horizontalPadding
+        self.verticalPadding = verticalPadding
     }
 
     private var textFont: Font {
@@ -56,7 +65,7 @@ struct MarkdownView: View {
             }
         )
         .padding(.horizontal, horizontalPadding)
-        .padding(.vertical)
+        .padding(.vertical, verticalPadding ?? 16)
         .fullScreenCover(isPresented: $showSafari) {
             SafariView(url: $safariUrl)
                 .ignoresSafeArea()

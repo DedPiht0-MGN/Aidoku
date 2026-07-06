@@ -58,6 +58,45 @@ class ReaderViewController: BaseObservingViewController {
     private let doubleSqueezeInterval: TimeInterval = 0.3
     private let longSqueezeThreshold: TimeInterval = 0.5
 
+    // MARK: - Translation
+
+    private lazy var translationViewModel = ReaderTranslationViewModel(mangaID: manga.uniqueKey)
+    private var lastTranslationChapterKey: String?
+
+    private lazy var translateButton: UIBarButtonItem = {
+        let item = UIBarButtonItem(image: UIImage(systemName: "globe"), menu: nil)
+        item.menu = UIMenu(
+            title: NSLocalizedString("TRANSLATION"),
+            children: [
+                UIDeferredMenuElement.uncached { [weak self] completion in
+                    completion(self?.translationMenuElements() ?? [])
+                }
+            ]
+        )
+        item.isEnabled = false
+        if #available(iOS 16.0, *) {
+            item.isHidden = true
+        }
+        return item
+    }()
+
+    private lazy var translationOverlayController: UIHostingController<TranslationProgressOverlayView> = {
+        let overlay = TranslationProgressOverlayView(
+            viewModel: translationViewModel,
+            onOpenTranslation: { [weak self] in
+                self?.setTranslationDisplayMode(.translated)
+            },
+            onCancel: { [weak self] in
+                guard let self else { return }
+                TranslationManager.shared.cancelTranslation(id: self.currentTranslationChapterID)
+            }
+        )
+        let hostingController = UIHostingController(rootView: overlay)
+        hostingController.view.backgroundColor = .clear
+        hostingController.view.translatesAutoresizingMaskIntoConstraints = false
+        return hostingController
+    }()
+
     private lazy var descriptionButtonController: UIHostingController<ReaderPageDescriptionButtonView> = {
         let buttonView = ReaderPageDescriptionButtonView(source: source, pages: [])
         let hostingController = UIHostingController(rootView: buttonView)
@@ -156,7 +195,8 @@ class ReaderViewController: BaseObservingViewController {
                 style: .plain,
                 target: self,
                 action: #selector(openReaderSettings)
-            )
+            ),
+            translateButton
         ]
 
         // fix navbar being clear
@@ -193,6 +233,7 @@ class ReaderViewController: BaseObservingViewController {
         }
 
         add(child: descriptionButtonController)
+        add(child: translationOverlayController)
 
         toolbarItems = [toolbarButtonItemView]
         navigationController?.isToolbarHidden = false
@@ -241,7 +282,13 @@ class ReaderViewController: BaseObservingViewController {
             activityIndicator.centerYAnchor.constraint(equalTo: view.centerYAnchor),
 
             descriptionButtonController.view.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
-            pageDescriptionButtonBottomConstraint
+            pageDescriptionButtonBottomConstraint,
+
+            translationOverlayController.view.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            translationOverlayController.view.bottomAnchor.constraint(
+                equalTo: view.safeAreaLayoutGuide.bottomAnchor,
+                constant: -12
+            )
         ])
     }
 
@@ -252,6 +299,10 @@ class ReaderViewController: BaseObservingViewController {
             self.reader?.setChapter(self.chapter, startPage: self.currentPage)
             // if the tap zone is auto, it will changed based on the current reader
             self.updateTapZone()
+        }
+        addObserver(forName: Notification.Name.translationDisplayModeChanged.rawValue) { [weak self] notification in
+            guard let self, (notification.object as? String) == self.manga.uniqueKey else { return }
+            self.translationViewModel.refreshMode()
         }
         addObserver(forName: "Reader.disableDoubleTap") { [weak self] notification in
             self?.fakeZoomTapGesture.isEnabled = !(notification.object as? Bool ?? UserDefaults.standard.bool(forKey: "Reader.disableDoubleTap"))
@@ -845,11 +896,13 @@ extension ReaderViewController: ReaderHoldingDelegate {
             self.pages = pages
             toolbarView.totalPages = pages.count
             activityIndicator.stopAnimating()
+            updateTranslationState()
             return
         }
         self.pages = pages
         toolbarView.totalPages = pages.count
         activityIndicator.stopAnimating()
+        updateTranslationState()
         if pages.isEmpty {
             // no pages, show error
             showLoadFailAlert()
@@ -1215,6 +1268,215 @@ extension ReaderViewController {
         if let previousChaoter = getPreviousChapter() {
             reader?.setChapter(previousChaoter, startPage: 1)
             setChapter(previousChaoter)
+        }
+    }
+}
+
+// MARK: - Translation
+extension ReaderViewController {
+    var currentTranslationChapterID: TranslationChapterID {
+        TranslationChapterID(
+            sourceKey: source?.key ?? manga.sourceKey,
+            mangaKey: manga.key,
+            chapterKey: chapter.key
+        )
+    }
+
+    /// Called whenever pages change: updates button visibility, the overlay
+    /// view model, and kicks off automatic/background translation.
+    func updateTranslationState() {
+        let isTextChapter = !pages.isEmpty && pages.allSatisfy { $0.isTextPage }
+        translateButton.isEnabled = isTextChapter
+        if #available(iOS 16.0, *) {
+            translateButton.isHidden = !isTextChapter
+        }
+        translationViewModel.setChapter(id: currentTranslationChapterID, isText: isTextChapter)
+
+        guard isTextChapter, lastTranslationChapterKey != chapter.key else { return }
+        lastTranslationChapterKey = chapter.key
+
+        let source = source
+        let manga = manga
+        let chapter = chapter
+        TranslationManager.shared.chapterOpened(
+            source: source,
+            manga: manga,
+            chapter: chapter,
+            nextChapter: getNextChapter(),
+            textProvider: {
+                await ChapterTextLoader.loadText(source: source, manga: manga, chapter: chapter)
+            }
+        )
+    }
+
+    func setTranslationDisplayMode(_ mode: TranslationDisplayMode) {
+        TranslationManager.shared.setDisplayMode(mode, forMangaID: manga.uniqueKey)
+        translationViewModel.refreshMode()
+
+        // when switching to a translated mode without a finished translation,
+        // start translating right away
+        if mode != .original && !TranslationManager.shared.hasCompleteTranslation(id: currentTranslationChapterID) {
+            startTranslatingCurrentChapter()
+        }
+    }
+
+    func startTranslatingCurrentChapter() {
+        guard TranslationEngineFactory.anyEngineAvailable else {
+            presentTranslationSetupAlert()
+            return
+        }
+        let source = source
+        let manga = manga
+        let chapter = chapter
+        translationViewModel.dismissedPromptChapter = nil
+        TranslationManager.shared.translateChapter(
+            id: currentTranslationChapterID,
+            userInitiated: true,
+            textProvider: {
+                await ChapterTextLoader.loadText(source: source, manga: manga, chapter: chapter)
+            }
+        )
+    }
+
+    private func presentTranslationSetupAlert() {
+        let alert = UIAlertController(
+            title: NSLocalizedString("TRANSLATION_MODEL_REQUIRED"),
+            message: NSLocalizedString("TRANSLATION_MODEL_REQUIRED_TEXT"),
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: NSLocalizedString("MANAGE_MODELS"), style: .default) { [weak self] _ in
+            self?.presentTranslationModelSheet()
+        })
+        alert.addAction(UIAlertAction(title: NSLocalizedString("CANCEL"), style: .cancel))
+        present(alert, animated: true)
+    }
+
+    private func presentTranslationModelSheet() {
+        let controller = UIHostingController(
+            rootView: NavigationView {
+                TranslationModelListView()
+            }
+            .navigationViewStyle(.stack)
+        )
+        present(controller, animated: true)
+    }
+
+    // swiftlint:disable:next cyclomatic_complexity function_body_length
+    func translationMenuElements() -> [UIMenuElement] {
+        let chapterID = currentTranslationChapterID
+        let mode = TranslationManager.shared.displayMode(forMangaID: manga.uniqueKey)
+        let cached = TranslationManager.shared.cachedTranslation(id: chapterID)
+        let progressState = TranslationProgressCenter.shared.state(for: chapterID)
+        let isRunning: Bool = switch progressState?.status {
+            case .queued, .running: true
+            default: false
+        }
+
+        // display mode picker
+        let modeInfo: [(TranslationDisplayMode, String, String)] = [
+            (.original, NSLocalizedString("TRANSLATION_MODE_ORIGINAL"), "doc.plaintext"),
+            (.translated, NSLocalizedString("TRANSLATION_MODE_TRANSLATED"), "globe"),
+            (.parallel, NSLocalizedString("TRANSLATION_MODE_PARALLEL"), "rectangle.split.2x1")
+        ]
+        let modeActions = modeInfo.map { value, title, icon in
+            UIAction(
+                title: title,
+                image: UIImage(systemName: icon),
+                state: mode == value ? .on : .off
+            ) { [weak self] _ in
+                self?.setTranslationDisplayMode(value)
+            }
+        }
+        let modeMenu = UIMenu(options: .displayInline, children: modeActions)
+
+        // translate / cancel action
+        var actionItems: [UIMenuElement] = []
+        if isRunning {
+            let percent = progressState.map { Int($0.fraction * 100) } ?? 0
+            actionItems.append(UIAction(
+                title: String(format: NSLocalizedString("CANCEL_TRANSLATION_%i"), percent),
+                image: UIImage(systemName: "xmark.circle"),
+                attributes: .destructive
+            ) { [weak self] _ in
+                guard let self else { return }
+                TranslationManager.shared.cancelTranslation(id: self.currentTranslationChapterID)
+            })
+        } else if cached?.isComplete != true {
+            let title = cached != nil
+                ? NSLocalizedString("RESUME_TRANSLATION")
+                : NSLocalizedString("TRANSLATE_CHAPTER")
+            actionItems.append(UIAction(
+                title: title,
+                image: UIImage(systemName: "sparkles")
+            ) { [weak self] _ in
+                self?.startTranslatingCurrentChapter()
+            })
+        }
+        let actionMenu = UIMenu(options: .displayInline, children: actionItems)
+
+        // automation toggles
+        let autoTranslate = UIAction(
+            title: NSLocalizedString("AUTO_TRANSLATE_CHAPTERS"),
+            image: UIImage(systemName: "wand.and.stars"),
+            state: TranslationSettings.autoTranslate ? .on : .off
+        ) { _ in
+            TranslationSettings.autoTranslate.toggle()
+        }
+        let preTranslate = UIAction(
+            title: NSLocalizedString("PRE_TRANSLATE_NEXT_CHAPTERS"),
+            image: UIImage(systemName: "text.line.first.and.arrowtriangle.forward"),
+            state: TranslationSettings.preTranslateNext ? .on : .off
+        ) { _ in
+            TranslationSettings.preTranslateNext.toggle()
+        }
+        let automationMenu = UIMenu(options: .displayInline, children: [autoTranslate, preTranslate])
+
+        // language selection
+        let currentLanguage = TranslationSettings.targetLanguage
+        let languageActions = TranslationLanguage.supported.map { language in
+            UIAction(
+                title: language.displayName,
+                state: language == currentLanguage ? .on : .off
+            ) { [weak self] _ in
+                self?.setTranslationLanguage(language)
+            }
+        }
+        let languageMenu = UIMenu(
+            title: NSLocalizedString("TRANSLATION_LANGUAGE"),
+            subtitle: currentLanguage.displayName,
+            image: UIImage(systemName: "character.bubble"),
+            children: languageActions
+        )
+
+        // model management
+        let modelsAction = UIAction(
+            title: NSLocalizedString("TRANSLATION_MODEL"),
+            image: UIImage(systemName: "cpu")
+        ) { [weak self] _ in
+            self?.presentTranslationModelSheet()
+        }
+        let configMenu = UIMenu(options: .displayInline, children: [languageMenu, modelsAction])
+
+        return [modeMenu, actionMenu, automationMenu, configMenu]
+    }
+
+    private func setTranslationLanguage(_ language: TranslationLanguage) {
+        guard language != TranslationSettings.targetLanguage else { return }
+        TranslationSettings.targetLanguage = language
+        NotificationCenter.default.post(name: .translationConfigChanged, object: nil)
+
+        // if the user is reading in a translated mode, translate into the new
+        // language right away (cached translations are per-language)
+        let mode = TranslationManager.shared.displayMode(forMangaID: manga.uniqueKey)
+        let chapterID = currentTranslationChapterID
+        if mode != .original {
+            Task {
+                await TranslationManager.shared.preload(id: chapterID)
+                if !TranslationManager.shared.hasCompleteTranslation(id: chapterID),
+                   TranslationEngineFactory.anyEngineAvailable {
+                    startTranslatingCurrentChapter()
+                }
+            }
         }
     }
 }

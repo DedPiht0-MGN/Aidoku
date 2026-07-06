@@ -16,6 +16,7 @@ struct ReaderTextView: View {
    let fontSize: Double
    let lineSpacing: Double
    let horizontalPadding: Double
+   let translationContent: TranslationDisplayContent?
 
    init(
        source: AidokuRunner.Source?,
@@ -23,7 +24,9 @@ struct ReaderTextView: View {
        fontFamily: String,
        fontSize: Double,
        lineSpacing: Double,
-       horizontalPadding: Double
+       horizontalPadding: Double,
+       translationChapterID: TranslationChapterID? = nil,
+       translationMode: TranslationDisplayMode = .original
    ) {
        self.source = source
        self.fontFamily = fontFamily
@@ -58,20 +61,50 @@ struct ReaderTextView: View {
                return nil
            }
        }
-       self.text = page.flatMap(loadText)
+       let text = page.flatMap(loadText)
+       self.text = text
+
+       if let text, let translationChapterID, translationMode != .original {
+           self.translationContent = TranslationManager.shared.displayContent(
+               id: translationChapterID,
+               originalText: text,
+               mode: translationMode
+           )
+       } else {
+           self.translationContent = nil
+       }
    }
 
    var body: some View {
        if let text {
-           MarkdownView(
-               text,
-               fontFamily: fontFamily,
-               fontSize: fontSize,
-               lineSpacing: lineSpacing,
-               horizontalPadding: horizontalPadding
-           )
+           Group {
+               switch translationContent {
+                   case .translated(let translated):
+                       markdownView(translated)
+                   case .parallel(let paragraphs):
+                       ParallelTextView(
+                           paragraphs: paragraphs,
+                           fontFamily: fontFamily,
+                           fontSize: fontSize,
+                           lineSpacing: lineSpacing,
+                           horizontalPadding: horizontalPadding
+                       )
+                   case .original, .none:
+                       markdownView(text)
+               }
+           }
            .frame(maxWidth: .infinity, alignment: .leading)
            .ignoresSafeArea()
        }
+   }
+
+   private func markdownView(_ string: String) -> some View {
+       MarkdownView(
+           string,
+           fontFamily: fontFamily,
+           fontSize: fontSize,
+           lineSpacing: lineSpacing,
+           horizontalPadding: horizontalPadding
+       )
    }
 }

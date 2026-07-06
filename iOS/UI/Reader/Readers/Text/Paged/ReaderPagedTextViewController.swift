@@ -113,6 +113,31 @@ class ReaderPagedTextViewController: BaseObservingViewController {
         for key in ["Reader.textFontSize", "Reader.textLineSpacing", "Reader.textHorizontalPadding", "Reader.textFontFamily"] {
             addObserver(forName: key, using: textSettingChanged)
         }
+
+        // translation display updates
+        let translationChanged: (Notification) -> Void = { [weak self] notification in
+            guard let self else { return }
+            let relevant: Bool = switch notification.name {
+                case .translationDisplayModeChanged:
+                    (notification.object as? String) == self.viewModel.manga.uniqueKey
+                case .translationFinished:
+                    (notification.object as? TranslationChapterID).map { id in
+                        self.chapter.map { self.translationChapterID(for: $0) == id } ?? false
+                    } ?? false
+                default:
+                    true
+            }
+            if relevant {
+                self.refreshForTranslationChange()
+            }
+        }
+        for name: Notification.Name in [
+            .translationDisplayModeChanged,
+            .translationFinished,
+            .translationConfigChanged
+        ] {
+            addObserver(forName: name, using: translationChanged)
+        }
     }
 
     private func updateTextConfig() {
@@ -313,7 +338,66 @@ class ReaderPagedTextViewController: BaseObservingViewController {
         }
     }
 
+    private func translationChapterID(for chapter: AidokuRunner.Chapter) -> TranslationChapterID {
+        TranslationChapterID(
+            sourceKey: viewModel.source?.key ?? viewModel.manga.sourceKey,
+            mangaKey: viewModel.manga.key,
+            chapterKey: chapter.key
+        )
+    }
+
+    /// Chapter text with the translation display transform applied.
     private func getCurrentText() -> String? {
+        guard let original = getOriginalText() else { return nil }
+        guard let chapter else { return original }
+        let mode = TranslationManager.shared.displayMode(forMangaID: viewModel.manga.uniqueKey)
+        guard mode != .original else { return original }
+        let content = TranslationManager.shared.displayContent(
+            id: translationChapterID(for: chapter),
+            originalText: original,
+            mode: mode
+        )
+        return switch content {
+            case .original(let text):
+                text
+            case .translated(let text):
+                text
+            case .parallel(let paragraphs):
+                TranslationManager.shared.parallelMarkdown(paragraphs)
+        }
+    }
+
+    /// Rebuild pagination after translated content changed, keeping the
+    /// relative reading position (the text length may differ between modes).
+    private func refreshForTranslationChange() {
+        guard hasPaginated, !pages.isEmpty, let chapter else { return }
+        let fraction = pages.count > 1 ? Double(currentPageIndex) / Double(pages.count - 1) : 0
+        let id = translationChapterID(for: chapter)
+        Task { @MainActor in
+            await TranslationManager.shared.preload(id: id)
+            repaginate()
+            if pages.count > 1 {
+                let target = Int((fraction * Double(pages.count - 1)).rounded())
+                move(toPage: target, animated: false)
+            }
+        }
+    }
+
+    /// Preload a cached translation, then refresh if it affects the display.
+    private func preloadTranslationThenRefreshIfNeeded() {
+        guard let chapter else { return }
+        let id = translationChapterID(for: chapter)
+        let mode = TranslationManager.shared.displayMode(forMangaID: viewModel.manga.uniqueKey)
+        guard mode != .original, TranslationManager.shared.cachedTranslation(id: id) == nil else { return }
+        Task { @MainActor in
+            await TranslationManager.shared.preload(id: id)
+            if TranslationManager.shared.cachedTranslation(id: id) != nil {
+                refreshForTranslationChange()
+            }
+        }
+    }
+
+    private func getOriginalText() -> String? {
         guard let page = viewModel.pages.first else {
             return nil
         }
@@ -442,6 +526,7 @@ class ReaderPagedTextViewController: BaseObservingViewController {
         self.chapter = chapter
 
         await viewModel.loadPages(chapter: chapter)
+        await TranslationManager.shared.preload(id: translationChapterID(for: chapter))
 
         guard !viewModel.pages.isEmpty else {
             isLoadingChapter = false
@@ -548,6 +633,7 @@ extension ReaderPagedTextViewController: ReaderReaderDelegate {
             view.layoutIfNeeded()
             repaginate()
             isLoadingChapter = false
+            preloadTranslationThenRefreshIfNeeded()
             return
         }
 

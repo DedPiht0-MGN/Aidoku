@@ -109,12 +109,25 @@ class ReaderTextViewController: BaseViewController {
         UserDefaults.standard.object(forKey: "Reader.textHorizontalPadding") as? Double ?? 24
     }
 
-    private func createHostingController(page: Page?) -> UIHostingController<ReaderTextView> {
+    private var currentTranslationMode: TranslationDisplayMode {
+        TranslationManager.shared.displayMode(forMangaID: viewModel.manga.uniqueKey)
+    }
+
+    private func translationChapterID(for chapter: AidokuRunner.Chapter) -> TranslationChapterID {
+        TranslationChapterID(sourceKey: sourceId, mangaKey: mangaId, chapterKey: chapter.key)
+    }
+
+    private func createHostingController(
+        page: Page?,
+        chapter: AidokuRunner.Chapter?
+    ) -> UIHostingController<ReaderTextView> {
         let hc = HostingController(
             rootView: ReaderTextView(
                 source: viewModel.source, page: page,
                 fontFamily: currentFontFamily, fontSize: currentFontSize,
-                lineSpacing: currentLineSpacing, horizontalPadding: currentHorizontalPadding
+                lineSpacing: currentLineSpacing, horizontalPadding: currentHorizontalPadding,
+                translationChapterID: chapter.map { translationChapterID(for: $0) },
+                translationMode: currentTranslationMode
             )
         )
         if #available(iOS 16.0, *) {
@@ -177,10 +190,69 @@ class ReaderTextViewController: BaseViewController {
                 hc.rootView = ReaderTextView(
                     source: viewModel.source, page: page,
                     fontFamily: currentFontFamily, fontSize: currentFontSize,
-                    lineSpacing: currentLineSpacing, horizontalPadding: currentHorizontalPadding
+                    lineSpacing: currentLineSpacing, horizontalPadding: currentHorizontalPadding,
+                    translationChapterID: translationChapterID(for: section.chapter),
+                    translationMode: currentTranslationMode
                 )
                 hc.view.invalidateIntrinsicContentSize()
             }
+        }
+    }
+
+    /// Rebuild text views (e.g. after a translation display change) while
+    /// keeping the reading position within the current chapter.
+    private func refreshTextViewsPreservingPosition() {
+        // capture the scroll fraction within the current section
+        var fraction: CGFloat = 0
+        var sectionIndex: Int?
+        if let index = currentSectionIndex {
+            sectionIndex = index
+            let startY = sectionContentStartY(at: index)
+            let height = sectionContentHeight(at: index)
+            let screenHeight = scrollView.frame.height
+            if height > screenHeight {
+                fraction = min(1, max(0, (scrollView.contentOffset.y - startY) / (height - screenHeight)))
+            }
+        }
+
+        refreshTextViews()
+        view.layoutIfNeeded()
+
+        if let index = sectionIndex {
+            let startY = sectionContentStartY(at: index)
+            let height = sectionContentHeight(at: index)
+            let screenHeight = scrollView.frame.height
+            if height > screenHeight {
+                scrollView.contentOffset.y = startY + (height - screenHeight) * fraction
+            } else {
+                scrollView.contentOffset.y = startY - scrollView.contentInset.top
+            }
+        }
+        needsPageCountUpdate = true
+        view.setNeedsLayout()
+    }
+
+    /// Handles translation state updates (mode/config changes, finished jobs).
+    @objc private func translationStateChanged(_ notification: Notification) {
+        let relevant: Bool = switch notification.name {
+            case .translationDisplayModeChanged:
+                (notification.object as? String) == viewModel.manga.uniqueKey
+            case .translationFinished:
+                (notification.object as? TranslationChapterID).map { id in
+                    sections.contains { translationChapterID(for: $0.chapter) == id }
+                } ?? false
+            default:
+                true
+        }
+        guard relevant else { return }
+
+        // make sure the translation is in the memory cache before rebuilding
+        let chapterIDs = sections.map { translationChapterID(for: $0.chapter) }
+        Task { @MainActor in
+            for id in chapterIDs {
+                await TranslationManager.shared.preload(id: id)
+            }
+            refreshTextViewsPreservingPosition()
         }
     }
 
@@ -197,6 +269,18 @@ class ReaderTextViewController: BaseViewController {
             NotificationCenter.default.addObserver(
                 self, selector: #selector(textStyleChanged),
                 name: .init(key), object: nil
+            )
+        }
+
+        // translation display updates
+        for name: Notification.Name in [
+            .translationDisplayModeChanged,
+            .translationFinished,
+            .translationConfigChanged
+        ] {
+            NotificationCenter.default.addObserver(
+                self, selector: #selector(translationStateChanged),
+                name: name, object: nil
             )
         }
 
@@ -218,8 +302,9 @@ class ReaderTextViewController: BaseViewController {
         // Build the initial section from viewModel.pages
         var hostingControllers: [UIHostingController<ReaderTextView>] = []
         let pagesToUse = viewModel.pages.isEmpty ? [viewModel.pages.first].compactMap { $0 } : viewModel.pages
+        let initialChapter = chapter ?? viewModel.chapter
         for page in pagesToUse {
-            let hc = createHostingController(page: page)
+            let hc = createHostingController(page: page, chapter: initialChapter)
             addChild(hc)
             hc.didMove(toParent: self)
             hostingControllers.append(hc)
@@ -227,7 +312,7 @@ class ReaderTextViewController: BaseViewController {
         }
         // Ensure at least one hosting controller
         if hostingControllers.isEmpty {
-            let hc = createHostingController(page: nil)
+            let hc = createHostingController(page: nil, chapter: initialChapter)
             addChild(hc)
             hc.didMove(toParent: self)
             hostingControllers.append(hc)
@@ -469,6 +554,7 @@ extension ReaderTextViewController {
         self.chapter = chapter
 
         await viewModel.loadPages(chapter: chapter)
+        await TranslationManager.shared.preload(id: translationChapterID(for: chapter))
         delegate?.setPages(viewModel.pages)
 
         await MainActor.run {
@@ -482,7 +568,7 @@ extension ReaderTextViewController {
             let pages = viewModel.pages
             var hostingControllers: [UIHostingController<ReaderTextView>] = []
             for page in pages {
-                let hc = createHostingController(page: page)
+                let hc = createHostingController(page: page, chapter: chapter)
                 addChild(hc)
                 hc.didMove(toParent: self)
                 contentStackView.addArrangedSubview(hc.view)
@@ -555,6 +641,7 @@ extension ReaderTextViewController {
         Task {
             // Preload the next chapter's pages
             await viewModel.preload(chapter: nextCh)
+            await TranslationManager.shared.preload(id: translationChapterID(for: nextCh))
             let newPages = viewModel.preloadedPages
             guard !newPages.isEmpty else {
                 loadingNext = false
@@ -585,7 +672,7 @@ extension ReaderTextViewController {
                 // Create hosting controllers for the new chapter
                 var newHCs: [UIHostingController<ReaderTextView>] = []
                 for page in newPages {
-                    let hc = createHostingController(page: page)
+                    let hc = createHostingController(page: page, chapter: nextCh)
                     addChild(hc)
                     hc.didMove(toParent: self)
                     contentStackView.addArrangedSubview(hc.view)
@@ -624,6 +711,7 @@ extension ReaderTextViewController {
 
         Task {
             await viewModel.preload(chapter: prevCh)
+            await TranslationManager.shared.preload(id: translationChapterID(for: prevCh))
             let newPages = viewModel.preloadedPages
             guard !newPages.isEmpty else {
                 loadingPrevious = false
@@ -644,7 +732,7 @@ extension ReaderTextViewController {
                 // Create hosting controllers for the new chapter
                 var newHCs: [UIHostingController<ReaderTextView>] = []
                 for page in newPages {
-                    let hc = createHostingController(page: page)
+                    let hc = createHostingController(page: page, chapter: prevCh)
                     addChild(hc)
                     hc.didMove(toParent: self)
                     hc.view.translatesAutoresizingMaskIntoConstraints = false

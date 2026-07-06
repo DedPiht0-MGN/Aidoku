@@ -291,6 +291,8 @@ extension SettingsView {
             TapZonesSelectView()
         } else if key == "Reader.upscalingModels" {
             UpscaleModelListView()
+        } else if key == "Translation.models" {
+            TranslationModelListView()
         } else if key == "Tracking" {
             SettingsTrackingView()
         } else if key == "About" {
