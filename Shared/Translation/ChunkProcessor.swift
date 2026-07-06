@@ -30,8 +30,6 @@ enum ChunkProcessor {
     // Token budget bounds recommended for local models.
     static let minChunkTokens = 400
     static let maxChunkTokens = 1200
-    /// Overlap used when a single oversized paragraph has to be split.
-    static let overlapTokens = 80
 
     // MARK: - Token Estimation
 
@@ -153,71 +151,6 @@ enum ChunkProcessor {
         }
         flush(end: blocks.count)
         return chunks
-    }
-
-    // MARK: - Oversized Paragraph Splitting
-
-    /// Split a single oversized text into sentence-boundary parts within the budget,
-    /// with a sentence overlap between consecutive parts for continuity.
-    static func splitOversized(_ text: String, budgetTokens: Int) -> [String] {
-        let sentences = splitSentences(text)
-        guard sentences.count > 1 else {
-            // no sentence boundaries — split by character count as a last resort
-            return splitByCharacters(text, budgetTokens: budgetTokens)
-        }
-
-        var parts: [[String]] = []
-        var current: [String] = []
-        var tokens = 0
-        for sentence in sentences {
-            let sentenceTokens = estimateTokens(sentence)
-            if tokens > 0 && tokens + sentenceTokens > budgetTokens {
-                parts.append(current)
-                // start next part with overlapping sentences from the tail
-                var overlap: [String] = []
-                var overlapTokenCount = 0
-                for prev in current.reversed() {
-                    let prevTokens = estimateTokens(prev)
-                    guard overlapTokenCount + prevTokens <= overlapTokens else { break }
-                    overlap.insert(prev, at: 0)
-                    overlapTokenCount += prevTokens
-                }
-                current = overlap
-                tokens = overlapTokenCount
-            }
-            current.append(sentence)
-            tokens += sentenceTokens
-        }
-        if !current.isEmpty {
-            parts.append(current)
-        }
-        return parts.map { $0.joined(separator: " ") }
-    }
-
-    /// Merge translated parts of an oversized paragraph, removing duplicated
-    /// overlap sentences between consecutive parts.
-    static func mergeOversized(_ translatedParts: [String]) -> String {
-        guard var result = translatedParts.first else { return "" }
-        for part in translatedParts.dropFirst() {
-            let previousSentences = splitSentences(result)
-            let partSentences = splitSentences(part)
-            // find the longest suffix of result matching a prefix of part
-            var dropCount = 0
-            let maxCheck = min(previousSentences.count, partSentences.count, 6)
-            for count in stride(from: maxCheck, through: 1, by: -1) {
-                let suffix = previousSentences.suffix(count).map(normalizeSentence)
-                let prefix = partSentences.prefix(count).map(normalizeSentence)
-                if suffix == prefix {
-                    dropCount = count
-                    break
-                }
-            }
-            let remainder = partSentences.dropFirst(dropCount)
-            if !remainder.isEmpty {
-                result += " " + remainder.joined(separator: " ")
-            }
-        }
-        return result
     }
 
     // MARK: - Helpers

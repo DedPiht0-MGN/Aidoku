@@ -2,9 +2,9 @@
 //  ChapterTranslator.swift
 //  Aidoku
 //
-//  Translates a single chapter: splits it into chunks, feeds them to the
-//  engine, saves partial progress after every chunk, and resumes interrupted
-//  translations.
+//  Translates a single chapter: splits it into paragraph batches, feeds them
+//  to the engine, saves partial progress after every batch, and resumes
+//  interrupted translations.
 //
 
 import Foundation
@@ -50,13 +50,7 @@ struct ChapterTranslator: Sendable {
         try await engine.prepare()
         await onProgress(result.completedChunks, result.totalChunks)
 
-        // continuity context carried between chunks
-        var previousOriginalTail: String?
-        var previousTranslatedTail: String?
-        if let lastTranslated = result.paragraphs.last(where: { !$0.passthrough && !$0.translated.isEmpty }) {
-            previousOriginalTail = PromptBuilder.contextTail(of: lastTranslated.original)
-            previousTranslatedTail = PromptBuilder.contextTail(of: lastTranslated.translated)
-        }
+        let request = TranslationRequest(targetLanguage: language)
 
         for (index, chunk) in chunks.enumerated() {
             // skip chunks that are already translated (resume)
@@ -72,18 +66,11 @@ struct ChapterTranslator: Sendable {
                     TranslatedParagraph(original: $0.text, translated: $0.text, passthrough: true)
                 }
             } else {
-                let request = TranslationRequest(
-                    targetLanguage: language,
-                    previousOriginalTail: previousOriginalTail,
-                    previousTranslatedTail: previousTranslatedTail
-                )
-                let translated = try await translateChunk(chunk, request: request)
+                let translated = try await engine.translate(chunk.text, request: request)
                 paragraphs = ChunkProcessor.alignTranslation(
                     originalBlocks: chunkBlocks,
                     translatedText: translated
                 )
-                previousOriginalTail = PromptBuilder.contextTail(of: chunk.text)
-                previousTranslatedTail = PromptBuilder.contextTail(of: translated)
             }
 
             result.paragraphs.append(contentsOf: paragraphs)
@@ -97,74 +84,5 @@ struct ChapterTranslator: Sendable {
         }
 
         return result
-    }
-
-    /// Translate one chunk, splitting oversized single paragraphs with overlap.
-    private func translateChunk(_ chunk: TranslationChunk, request: TranslationRequest) async throws -> String {
-        let oversizedThreshold = Int(Double(TranslationSettings.chunkSizeTokens) * 1.3)
-        guard chunk.estimatedTokens > oversizedThreshold else {
-            return try await translateValidated(chunk.text, request: request)
-        }
-
-        // a single paragraph larger than the budget: split by sentences with
-        // overlap, translate the parts, then merge and deduplicate
-        let parts = ChunkProcessor.splitOversized(chunk.text, budgetTokens: TranslationSettings.chunkSizeTokens)
-        var translatedParts: [String] = []
-        var partRequest = request
-        for part in parts {
-            try Task.checkCancellation()
-            let translated = try await translateValidated(part, request: partRequest)
-            translatedParts.append(translated)
-            partRequest = TranslationRequest(
-                targetLanguage: request.targetLanguage,
-                previousOriginalTail: PromptBuilder.contextTail(of: part),
-                previousTranslatedTail: PromptBuilder.contextTail(of: translated)
-            )
-        }
-        return ChunkProcessor.mergeOversized(translatedParts)
-    }
-
-    /// Translate with a single retry when the output looks degenerate
-    /// (repetition loops or a grossly wrong length) — a failure mode of
-    /// small local models on long literary passages.
-    private func translateValidated(_ text: String, request: TranslationRequest) async throws -> String {
-        let first = try await engine.translate(text, request: request)
-        guard Self.looksDegenerate(source: text, output: first) else {
-            return first
-        }
-        try Task.checkCancellation()
-        // second attempt reseeds the sampler; keep the better of the two
-        if let second = try? await engine.translate(text, request: request),
-           !Self.looksDegenerate(source: text, output: second) {
-            return second
-        }
-        return first
-    }
-
-    /// Heuristic check for repetition loops and truncated/runaway output.
-    static func looksDegenerate(source: String, output: String) -> Bool {
-        let trimmed = output.trimmingCharacters(in: .whitespacesAndNewlines)
-        if trimmed.isEmpty {
-            return true
-        }
-        // grossly wrong length vs the source
-        if trimmed.count < max(8, source.count / 5) || trimmed.count > source.count * 4 {
-            return true
-        }
-        // one word dominating the output = repetition loop
-        let words = trimmed
-            .lowercased()
-            .components(separatedBy: .whitespacesAndNewlines)
-            .filter { $0.count >= 3 }
-        if words.count >= 24 {
-            var counts: [String: Int] = [:]
-            for word in words {
-                counts[word, default: 0] += 1
-            }
-            if let maxCount = counts.values.max(), Double(maxCount) / Double(words.count) > 0.25 {
-                return true
-            }
-        }
-        return false
     }
 }

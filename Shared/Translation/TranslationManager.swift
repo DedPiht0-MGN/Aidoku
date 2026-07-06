@@ -16,7 +16,6 @@ import UIKit
 enum TranslationDisplayContent {
     case original(String)
     case translated(String)
-    case parallel([TranslatedParagraph])
 }
 
 final class TranslationManager: Sendable {
@@ -115,33 +114,12 @@ final class TranslationManager: Sendable {
             }
         }
 
-        switch mode {
-            case .original:
-                return .original(originalText)
-            case .translated:
-                let text = paragraphs
-                    .map { $0.translated.isEmpty ? $0.original : $0.translated }
-                    .joined(separator: "\n\n")
-                return .translated(text)
-            case .parallel:
-                return .parallel(paragraphs)
-        }
-    }
-
-    /// Interleaved markdown for parallel display in the paged text reader.
-    /// The original paragraph is rendered as a quote block above its translation.
-    func parallelMarkdown(_ paragraphs: [TranslatedParagraph]) -> String {
-        paragraphs.map { pair in
-            if pair.passthrough || pair.translated.isEmpty || pair.translated == pair.original {
-                return pair.original
-            }
-            let quotedOriginal = pair.original
-                .components(separatedBy: "\n")
-                .map { "> " + $0 }
-                .joined(separator: "\n")
-            return quotedOriginal + "\n\n" + pair.translated
-        }
-        .joined(separator: "\n\n")
+        // parallel display uses the dedicated two-pane reader, which asks for
+        // the translated text — both non-original modes resolve the same way
+        let text = paragraphs
+            .map { $0.translated.isEmpty ? $0.original : $0.translated }
+            .joined(separator: "\n\n")
+        return .translated(text)
     }
 
     // MARK: - Jobs

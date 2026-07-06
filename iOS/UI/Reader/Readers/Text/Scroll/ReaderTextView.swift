@@ -81,14 +81,6 @@ struct ReaderTextView: View {
                switch translationContent {
                    case .translated(let translated):
                        markdownView(translated)
-                   case .parallel(let paragraphs):
-                       ParallelTextView(
-                           paragraphs: paragraphs,
-                           fontFamily: fontFamily,
-                           fontSize: fontSize,
-                           lineSpacing: lineSpacing,
-                           horizontalPadding: horizontalPadding
-                       )
                    case .original, .none:
                        markdownView(text)
                }

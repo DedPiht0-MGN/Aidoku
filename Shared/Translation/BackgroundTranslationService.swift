@@ -15,8 +15,6 @@ enum BackgroundTranslationService {
         let thermal = ProcessInfo.processInfo.thermalState
         guard thermal == .nominal || thermal == .fair else { return false }
         guard !ProcessInfo.processInfo.isLowPowerModeEnabled else { return false }
-        // leave generous headroom: background translation is never worth a jetsam
-        guard DeviceMemory.availableBytes() > 400 * 1024 * 1024 else { return false }
         return true
     }
 

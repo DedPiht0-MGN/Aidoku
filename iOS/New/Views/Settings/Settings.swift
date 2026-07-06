@@ -599,53 +599,8 @@ extension Settings {
                     )
                 ]
             ))
-        ),
-        .init(
-            title: NSLocalizedString("TRANSLATION"),
-            value: .group(.init(
-                items: [
-                    .init(
-                        key: "Translation.targetLanguage",
-                        title: NSLocalizedString("TRANSLATION_LANGUAGE"),
-                        notification: Notification.Name.translationConfigChanged.rawValue,
-                        value: .select(.init(
-                            values: TranslationLanguage.supported.map(\.code),
-                            titles: TranslationLanguage.supported.map(\.displayName)
-                        ))
-                    ),
-                    .init(
-                        key: "Translation.models",
-                        title: NSLocalizedString("TRANSLATION_MODELS"),
-                        value: .page(.init(items: []))
-                    ),
-                    .init(
-                        key: "Translation.autoTranslate",
-                        title: NSLocalizedString("AUTO_TRANSLATE_CHAPTERS"),
-                        value: .toggle(.init(subtitle: NSLocalizedString("AUTO_TRANSLATE_CHAPTERS_TEXT")))
-                    ),
-                    .init(
-                        key: "Translation.preTranslateNext",
-                        title: NSLocalizedString("PRE_TRANSLATE_NEXT_CHAPTERS"),
-                        value: .toggle(.init(subtitle: NSLocalizedString("PRE_TRANSLATE_NEXT_CHAPTERS_TEXT")))
-                    ),
-                    .init(
-                        key: "Translation.wifiOnlyDownloads",
-                        title: NSLocalizedString("TRANSLATION_WIFI_ONLY"),
-                        value: .toggle(.init())
-                    ),
-                    .init(
-                        key: "Translation.maxMemory",
-                        title: NSLocalizedString("TRANSLATION_MAX_MEMORY"),
-                        value: .stepper(.init(minimumValue: 512, maximumValue: 6144, stepValue: 512))
-                    ),
-                    .init(
-                        key: "Translation.chunkSize",
-                        title: NSLocalizedString("TRANSLATION_CHUNK_SIZE"),
-                        value: .stepper(.init(minimumValue: 400, maximumValue: 1200, stepValue: 100))
-                    )
-                ]
-            ))
         )
+
     ]
 
     private static let advancedSettings: [Setting] = [

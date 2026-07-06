@@ -10,13 +10,8 @@ import Foundation
 enum TranslationSettings {
     enum Key {
         static let targetLanguage = "Translation.targetLanguage"
-        static let engineKind = "Translation.engineKind"
-        static let selectedModel = "Translation.selectedModel"
         static let autoTranslate = "Translation.autoTranslate"
         static let preTranslateNext = "Translation.preTranslateNext"
-        static let wifiOnlyDownloads = "Translation.wifiOnlyDownloads"
-        static let maxMemory = "Translation.maxMemory"
-        static let chunkSize = "Translation.chunkSize"
         static let displayModePrefix = "Translation.displayMode."
     }
 
@@ -25,16 +20,13 @@ enum TranslationSettings {
         UserDefaults.standard.register(defaults: [
             Key.targetLanguage: defaultTargetLanguageCode(),
             Key.autoTranslate: false,
-            Key.preTranslateNext: false,
-            Key.wifiOnlyDownloads: true,
-            Key.maxMemory: 2048, // MB
-            Key.chunkSize: 900 // tokens
+            Key.preTranslateNext: false
         ])
     }
 
     /// Best-guess default target language from the user's locale.
     private static func defaultTargetLanguageCode() -> String {
-        let preferred = Locale.preferredLanguages.first.flatMap { Locale(identifier: $0).languageCode } ?? "en"
+        let preferred = Locale.preferredLanguages.first?.components(separatedBy: "-").first ?? "en"
         let match = TranslationLanguage.supported.first {
             $0.code == preferred || $0.code.hasPrefix(preferred + "-")
         }
@@ -53,23 +45,6 @@ enum TranslationSettings {
         }
     }
 
-    /// Which engine family the user picked (auto = best available).
-    static var engineKind: TranslationEngineKind {
-        get {
-            let raw = UserDefaults.standard.string(forKey: Key.engineKind)
-            return raw.flatMap(TranslationEngineKind.init(rawValue:)) ?? .auto
-        }
-        set {
-            UserDefaults.standard.set(newValue.rawValue, forKey: Key.engineKind)
-        }
-    }
-
-    /// File name of the selected downloadable (gguf) model, or nil to use the system model.
-    static var selectedModelFile: String? {
-        get { UserDefaults.standard.string(forKey: Key.selectedModel) }
-        set { UserDefaults.standard.set(newValue, forKey: Key.selectedModel) }
-    }
-
     /// Automatically translate chapters when they are opened.
     static var autoTranslate: Bool {
         get { UserDefaults.standard.bool(forKey: Key.autoTranslate) }
@@ -82,21 +57,9 @@ enum TranslationSettings {
         set { UserDefaults.standard.set(newValue, forKey: Key.preTranslateNext) }
     }
 
-    /// Only download models over Wi-Fi.
-    static var wifiOnlyDownloads: Bool {
-        UserDefaults.standard.bool(forKey: Key.wifiOnlyDownloads)
-    }
-
-    /// Maximum memory budget for the local model, in megabytes.
-    static var maxMemoryMB: Int {
-        let value = UserDefaults.standard.integer(forKey: Key.maxMemory)
-        return value > 0 ? value : 2048
-    }
-
-    /// Target chunk size in (estimated) tokens. Clamped to a sane range.
+    /// Target chunk size in (estimated) tokens for translation batches.
     static var chunkSizeTokens: Int {
-        let value = UserDefaults.standard.integer(forKey: Key.chunkSize)
-        return min(1200, max(400, value > 0 ? value : 900))
+        900
     }
 
     // MARK: - Per-manga display mode

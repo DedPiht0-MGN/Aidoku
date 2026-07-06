@@ -126,9 +126,6 @@ struct TranslationJobProgress: Equatable, Sendable {
 /// Errors surfaced by the translation system.
 enum TranslationError: LocalizedError {
     case engineUnavailable
-    case modelMissing
-    case runtimeMissing
-    case insufficientMemory
     case emptyChapter
     case cancelled
     case generationFailed(String)
@@ -137,12 +134,6 @@ enum TranslationError: LocalizedError {
         switch self {
             case .engineUnavailable:
                 NSLocalizedString("TRANSLATION_ERROR_ENGINE_UNAVAILABLE")
-            case .modelMissing:
-                NSLocalizedString("TRANSLATION_ERROR_MODEL_MISSING")
-            case .runtimeMissing:
-                NSLocalizedString("TRANSLATION_ERROR_RUNTIME_MISSING")
-            case .insufficientMemory:
-                NSLocalizedString("TRANSLATION_ERROR_INSUFFICIENT_MEMORY")
             case .emptyChapter:
                 NSLocalizedString("TRANSLATION_ERROR_EMPTY_CHAPTER")
             case .cancelled:

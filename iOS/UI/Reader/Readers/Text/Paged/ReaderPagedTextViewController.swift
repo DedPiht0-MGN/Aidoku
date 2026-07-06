@@ -362,8 +362,6 @@ class ReaderPagedTextViewController: BaseObservingViewController {
                 text
             case .translated(let text):
                 text
-            case .parallel(let paragraphs):
-                TranslationManager.shared.parallelMarkdown(paragraphs)
         }
     }
 

@@ -41,9 +41,8 @@ actor TranslationPipeline {
     private var jobs: [TranslationChapterID: RunningJob] = [:]
     private var queueTail: Task<Void, Never>?
 
-    /// Shared engine instance, reused between jobs while the config is stable.
+    /// Shared engine instance, reused between jobs.
     private var cachedEngine: (any TranslationEngine)?
-    private var cachedEngineKey: String?
     private var idleUnloadTask: Task<Void, Never>?
 
     private init() {}
@@ -100,7 +99,6 @@ actor TranslationPipeline {
             await cachedEngine.unload()
         }
         cachedEngine = nil
-        cachedEngineKey = nil
     }
 
     // MARK: - Execution
@@ -196,17 +194,11 @@ actor TranslationPipeline {
     }
 
     private func currentEngine() -> (any TranslationEngine)? {
-        let key = "\(TranslationSettings.engineKind.rawValue)|\(TranslationSettings.selectedModelFile ?? "-")"
-        if let cachedEngine, cachedEngineKey == key {
+        if let cachedEngine {
             return cachedEngine
-        }
-        // config changed — release the previous model
-        if let old = cachedEngine {
-            Task { await old.unload() }
         }
         let engine = TranslationEngineFactory.currentEngine()
         cachedEngine = engine
-        cachedEngineKey = engine != nil ? key : nil
         return engine
     }
 

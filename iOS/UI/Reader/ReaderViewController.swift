@@ -9,6 +9,9 @@ import UIKit
 import SafariServices
 import SwiftUI
 import AidokuRunner
+#if canImport(Translation)
+import Translation
+#endif
 
 class ReaderViewController: BaseObservingViewController {
     enum Reader {
@@ -303,6 +306,23 @@ class ReaderViewController: BaseObservingViewController {
         addObserver(forName: Notification.Name.translationDisplayModeChanged.rawValue) { [weak self] notification in
             guard let self, (notification.object as? String) == self.manga.uniqueKey else { return }
             self.translationViewModel.refreshMode()
+
+            // entering/leaving side-by-side swaps the reader controller
+            let isTextReader = self.reader is ReaderTextViewController
+                || self.reader is ReaderPagedTextViewController
+                || self.reader is ReaderParallelTextViewController
+            guard isTextReader else { return }
+            let wantsParallel = TranslationManager.shared.displayMode(forMangaID: self.manga.uniqueKey) == .parallel
+            let isParallel = self.reader is ReaderParallelTextViewController
+            guard wantsParallel != isParallel else { return }
+            Task {
+                await self.updateReadPosition()
+                await MainActor.run {
+                    self.setReader(.text)
+                    self.reader?.setChapter(self.chapter, startPage: self.currentPage)
+                    self.updateTapZone()
+                }
+            }
         }
         addObserver(forName: "Reader.disableDoubleTap") { [weak self] notification in
             self?.fakeZoomTapGesture.isEnabled = !(notification.object as? Bool ?? UserDefaults.standard.bool(forKey: "Reader.disableDoubleTap"))
@@ -677,6 +697,16 @@ extension ReaderViewController {
                 // Text always reads left-to-right, regardless of manga setting
                 toolbarView.sliderView.direction = .forward
 
+                // Side-by-side translation uses its own two-pane reader
+                if TranslationManager.shared.displayMode(forMangaID: manga.uniqueKey) == .parallel {
+                    if !(reader is ReaderParallelTextViewController) {
+                        pageController = ReaderParallelTextViewController(source: source, manga: manga)
+                    } else {
+                        pageController = nil
+                    }
+                    break
+                }
+
                 // Check user preference for text reader style
                 let textReaderStyle = UserDefaults.standard.string(forKey: "Reader.textReaderStyle") ?? "paged"
                 if textReaderStyle == "paged" {
@@ -891,7 +921,8 @@ extension ReaderViewController: ReaderHoldingDelegate {
     func setPages(_ pages: [Page]) {
 
         // If already in a text reader with text pages, just update toolbar - don't trigger any switches
-        if (reader is ReaderPagedTextViewController || reader is ReaderTextViewController)
+        if (reader is ReaderPagedTextViewController || reader is ReaderTextViewController
+            || reader is ReaderParallelTextViewController)
             && pages.allSatisfy({ $0.isTextPage }) && pages.count > 1 {
             self.pages = pages
             toolbarView.totalPages = pages.count
@@ -908,7 +939,8 @@ extension ReaderViewController: ReaderHoldingDelegate {
             showLoadFailAlert()
         } else if pages.count == 1 && pages[0].isTextPage {
             // single text page, should switch to text reader
-            if !(reader is ReaderPagedTextViewController) && !(reader is ReaderTextViewController) {
+            if !(reader is ReaderPagedTextViewController) && !(reader is ReaderTextViewController)
+                && !(reader is ReaderParallelTextViewController) {
                 setReader(.text)
                 setChapter(chapter)
                 loadCurrentChapter()
@@ -920,7 +952,8 @@ extension ReaderViewController: ReaderHoldingDelegate {
             // Just update the toolbar, don't reload
         } else {
             // otherwise, make sure we're not in the text reader
-            if reader is ReaderTextViewController || reader is ReaderPagedTextViewController {
+            if reader is ReaderTextViewController || reader is ReaderPagedTextViewController
+                || reader is ReaderParallelTextViewController {
                 switch readingMode {
                     case .ltr, .rtl, .vertical:
                         setReader(.paged)
@@ -966,6 +999,7 @@ extension ReaderViewController {
                 case is ReaderPagedViewController: .leftRight
                 case is ReaderWebtoonViewController: .lShaped
                 case is ReaderTextViewController: .lShaped
+                case is ReaderParallelTextViewController: .lShaped
                 case is ReaderPagedTextViewController: .leftRight  // Kindle-style tap zones
                 default: .leftRight
             }
@@ -1336,6 +1370,23 @@ extension ReaderViewController {
             presentTranslationSetupAlert()
             return
         }
+        #if canImport(Translation)
+        if #available(iOS 18.0, *), AppleTranslationEngine.cachedStatus == .downloadable {
+            // language pack not downloaded yet — show the system sheet first
+            Task { @MainActor in
+                let target = Locale.Language(identifier: TranslationSettings.targetLanguage.code)
+                try? await AppleTranslationHost.shared.prepareLanguagePack(target: target)
+                if AppleTranslationEngine.cachedStatus == .installed {
+                    self.startTranslationJob()
+                }
+            }
+            return
+        }
+        #endif
+        startTranslationJob()
+    }
+
+    private func startTranslationJob() {
         let source = source
         let manga = manga
         let chapter = chapter
@@ -1351,25 +1402,12 @@ extension ReaderViewController {
 
     private func presentTranslationSetupAlert() {
         let alert = UIAlertController(
-            title: NSLocalizedString("TRANSLATION_MODEL_REQUIRED"),
-            message: NSLocalizedString("TRANSLATION_MODEL_REQUIRED_TEXT"),
+            title: NSLocalizedString("TRANSLATION_UNAVAILABLE"),
+            message: NSLocalizedString("TRANSLATION_UNAVAILABLE_TEXT"),
             preferredStyle: .alert
         )
-        alert.addAction(UIAlertAction(title: NSLocalizedString("MANAGE_MODELS"), style: .default) { [weak self] _ in
-            self?.presentTranslationModelSheet()
-        })
-        alert.addAction(UIAlertAction(title: NSLocalizedString("CANCEL"), style: .cancel))
+        alert.addAction(UIAlertAction(title: NSLocalizedString("OK"), style: .cancel))
         present(alert, animated: true)
-    }
-
-    private func presentTranslationModelSheet() {
-        let controller = UIHostingController(
-            rootView: NavigationView {
-                TranslationModelListView()
-            }
-            .navigationViewStyle(.stack)
-        )
-        present(controller, animated: true)
     }
 
     // swiftlint:disable:next cyclomatic_complexity function_body_length
@@ -1459,14 +1497,7 @@ extension ReaderViewController {
             children: languageActions
         )
 
-        // model management
-        let modelsAction = UIAction(
-            title: NSLocalizedString("TRANSLATION_MODEL"),
-            image: UIImage(systemName: "cpu")
-        ) { [weak self] _ in
-            self?.presentTranslationModelSheet()
-        }
-        let configMenu = UIMenu(options: .displayInline, children: [languageMenu, modelsAction])
+        let configMenu = UIMenu(options: .displayInline, children: [languageMenu])
 
         return [modeMenu, actionMenu, automationMenu, configMenu]
     }
