@@ -4,11 +4,11 @@
 //
 //  Translation engine backed by llama.cpp running downloadable GGUF models.
 //
-//  The llama.cpp runtime is not bundled with the repository. To activate this
-//  engine, build `llama.xcframework` with llama.cpp's `build-xcframework.sh`
-//  and add it to the app target — the code below compiles automatically via
-//  `canImport(llama)`. Without the runtime, the engine reports itself as
-//  unavailable and the UI offers the system model instead.
+//  The runtime lives at `Frameworks/llama.xcframework` (linked to the iOS
+//  target) and can be rebuilt from a pinned llama.cpp release with
+//  `scripts/build-llama-xcframework.sh`. The code below compiles via
+//  `canImport(llama)`; in builds without the framework the engine reports
+//  itself as unavailable and the UI offers the system model instead.
 //
 
 import Foundation

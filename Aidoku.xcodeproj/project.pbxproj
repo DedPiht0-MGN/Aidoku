@@ -7,25 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		CE2B0B91B15D4AD793FC7646 /* TranslationTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF9024FBE57047A696DEFC0C /* TranslationTypes.swift */; };
-		F8E4FEA0D33C4E7AAEFC67B2 /* TranslationSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE6779A642124A9CA2DF0064 /* TranslationSettings.swift */; };
-		A0F84E03D615418D8780FBC2 /* ChunkProcessor.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4629151AFFD468BA6370281 /* ChunkProcessor.swift */; };
-		B61B04E9E28A44A1965EDF30 /* PromptBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9DC02E503744F6F8ECD8C3F /* PromptBuilder.swift */; };
-		B5F9EAB474274466A059C2C5 /* TranslationEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3923060C39948F2AA1323BB /* TranslationEngine.swift */; };
-		C701BEE1D82F42C3AF6225C7 /* DeviceMemory.swift in Sources */ = {isa = PBXBuildFile; fileRef = C349746EBACD4A76AB0FCAE3 /* DeviceMemory.swift */; };
-		F158A8A6B49F4CBEADCBF454 /* TranslationModelManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE3F813CF2BE4A47A06F6B04 /* TranslationModelManager.swift */; };
-		A3EBFD2252C240248302850C /* TranslationCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF947D3353DF41C69266B97C /* TranslationCache.swift */; };
-		D3C8332950B043CE8FA8DC77 /* ChapterTranslator.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC685B9328294651968EA0C6 /* ChapterTranslator.swift */; };
-		D13CF5839930442D90ED92ED /* TranslationPipeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD9971910FC844A4B3B45DB4 /* TranslationPipeline.swift */; };
-		EFE0B10B553B466BBF2B2DD7 /* ChapterTextLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDD6D32E4CC041B5B4173A89 /* ChapterTextLoader.swift */; };
-		B543DB3970F54957A6E6E327 /* BackgroundTranslationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A1A164E392492493687AC9 /* BackgroundTranslationService.swift */; };
-		D0538AD7917F4A60BF4F4556 /* TranslationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = E38E6C0C8EDF498DA61F0279 /* TranslationManager.swift */; };
-		C309C82EFBEE4EBBBC94D70F /* FoundationModelsTranslationEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4266F5E849F4938AF84ADA4 /* FoundationModelsTranslationEngine.swift */; };
-		B62BFD68CA164594A13A5095 /* LlamaTranslationEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = E342A2F4979E45F1941C4235 /* LlamaTranslationEngine.swift */; };
-		F1D0D5591593464193A42A30 /* ReaderTranslationViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD82B826D0E047DFB5A82E4F /* ReaderTranslationViewModel.swift */; };
-		DBDEC2D16BBC4F34A56F9ACE /* TranslationProgressOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D677B8160D4849B8848BC221 /* TranslationProgressOverlayView.swift */; };
-		BC4261B5BD734DBE8AA88F5B /* ParallelTextView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC9EB49B50E74B47A96EB352 /* ParallelTextView.swift */; };
-		FAFE5DD46001447B9C0534CB /* TranslationModelListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF5E37BF4DFE49759805FC05 /* TranslationModelListView.swift */; };
+		F0A87845524A4E3C8056CF5A /* llama.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = FC19A6687DE348E792AD57FF /* llama.xcframework */; };
+		F4015E6571C9488289AD934F /* llama.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = FC19A6687DE348E792AD57FF /* llama.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		002C0AC12EC0F44D0071CE82 /* LAPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 002C0AC02EC0F44D0071CE82 /* LAPolicy.swift */; };
 		002C0AC22EC0F44D0071CE82 /* LAPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 002C0AC02EC0F44D0071CE82 /* LAPolicy.swift */; };
 		04B48CF82CD6836100F719D0 /* ShikimoriTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04B48CF72CD6835D00F719D0 /* ShikimoriTracker.swift */; };
@@ -57,6 +40,25 @@
 		7C63F0D92F48FD4B007D1811 /* ChapterTransitionViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C63F0D42F48FD4B007D1811 /* ChapterTransitionViewController.swift */; };
 		7CF79D3D2F31E81300BF0800 /* ReaderPagedTextViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CF79D392F31E81300BF0800 /* ReaderPagedTextViewController.swift */; };
 		7CF79D3E2F31E81300BF0800 /* TextPaginator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CF79D3A2F31E81300BF0800 /* TextPaginator.swift */; };
+		A0F84E03D615418D8780FBC2 /* ChunkProcessor.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4629151AFFD468BA6370281 /* ChunkProcessor.swift */; };
+		A3EBFD2252C240248302850C /* TranslationCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF947D3353DF41C69266B97C /* TranslationCache.swift */; };
+		B543DB3970F54957A6E6E327 /* BackgroundTranslationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A1A164E392492493687AC9 /* BackgroundTranslationService.swift */; };
+		B5F9EAB474274466A059C2C5 /* TranslationEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3923060C39948F2AA1323BB /* TranslationEngine.swift */; };
+		B61B04E9E28A44A1965EDF30 /* PromptBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9DC02E503744F6F8ECD8C3F /* PromptBuilder.swift */; };
+		B62BFD68CA164594A13A5095 /* LlamaTranslationEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = E342A2F4979E45F1941C4235 /* LlamaTranslationEngine.swift */; };
+		BC4261B5BD734DBE8AA88F5B /* ParallelTextView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC9EB49B50E74B47A96EB352 /* ParallelTextView.swift */; };
+		C309C82EFBEE4EBBBC94D70F /* FoundationModelsTranslationEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4266F5E849F4938AF84ADA4 /* FoundationModelsTranslationEngine.swift */; };
+		C701BEE1D82F42C3AF6225C7 /* DeviceMemory.swift in Sources */ = {isa = PBXBuildFile; fileRef = C349746EBACD4A76AB0FCAE3 /* DeviceMemory.swift */; };
+		CE2B0B91B15D4AD793FC7646 /* TranslationTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF9024FBE57047A696DEFC0C /* TranslationTypes.swift */; };
+		D0538AD7917F4A60BF4F4556 /* TranslationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = E38E6C0C8EDF498DA61F0279 /* TranslationManager.swift */; };
+		D13CF5839930442D90ED92ED /* TranslationPipeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD9971910FC844A4B3B45DB4 /* TranslationPipeline.swift */; };
+		D3C8332950B043CE8FA8DC77 /* ChapterTranslator.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC685B9328294651968EA0C6 /* ChapterTranslator.swift */; };
+		DBDEC2D16BBC4F34A56F9ACE /* TranslationProgressOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D677B8160D4849B8848BC221 /* TranslationProgressOverlayView.swift */; };
+		EFE0B10B553B466BBF2B2DD7 /* ChapterTextLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDD6D32E4CC041B5B4173A89 /* ChapterTextLoader.swift */; };
+		F158A8A6B49F4CBEADCBF454 /* TranslationModelManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE3F813CF2BE4A47A06F6B04 /* TranslationModelManager.swift */; };
+		F1D0D5591593464193A42A30 /* ReaderTranslationViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD82B826D0E047DFB5A82E4F /* ReaderTranslationViewModel.swift */; };
+		F8E4FEA0D33C4E7AAEFC67B2 /* TranslationSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE6779A642124A9CA2DF0064 /* TranslationSettings.swift */; };
+		FAFE5DD46001447B9C0534CB /* TranslationModelListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF5E37BF4DFE49759805FC05 /* TranslationModelListView.swift */; };
 		FB0051222FAF054D004B4A6F /* MigrateSelectSeriesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB0051212FAF053F004B4A6F /* MigrateSelectSeriesView.swift */; };
 		FB0051262FAF0574004B4A6F /* MigrateResultsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB0051252FAF056E004B4A6F /* MigrateResultsView.swift */; };
 		FB0051282FB7F926004B4A6F /* MigrateSingleSearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB0051272FB7F91E004B4A6F /* MigrateSingleSearchView.swift */; };
@@ -612,6 +614,20 @@
 		FBFF58952E807282009367B7 /* DoneButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBFF58942E807280009367B7 /* DoneButton.swift */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXCopyFilesBuildPhase section */
+		DF1F6A1DB0A844DE8C640556 /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				F4015E6571C9488289AD934F /* llama.xcframework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXContainerItemProxy section */
 		FBB44E762EC635620032EFBB /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -623,25 +639,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		DF9024FBE57047A696DEFC0C /* TranslationTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranslationTypes.swift; sourceTree = "<group>"; };
-		CE6779A642124A9CA2DF0064 /* TranslationSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranslationSettings.swift; sourceTree = "<group>"; };
-		C4629151AFFD468BA6370281 /* ChunkProcessor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChunkProcessor.swift; sourceTree = "<group>"; };
-		D9DC02E503744F6F8ECD8C3F /* PromptBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PromptBuilder.swift; sourceTree = "<group>"; };
-		C3923060C39948F2AA1323BB /* TranslationEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranslationEngine.swift; sourceTree = "<group>"; };
-		C349746EBACD4A76AB0FCAE3 /* DeviceMemory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceMemory.swift; sourceTree = "<group>"; };
-		FE3F813CF2BE4A47A06F6B04 /* TranslationModelManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranslationModelManager.swift; sourceTree = "<group>"; };
-		AF947D3353DF41C69266B97C /* TranslationCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranslationCache.swift; sourceTree = "<group>"; };
-		EC685B9328294651968EA0C6 /* ChapterTranslator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChapterTranslator.swift; sourceTree = "<group>"; };
-		CD9971910FC844A4B3B45DB4 /* TranslationPipeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranslationPipeline.swift; sourceTree = "<group>"; };
-		BDD6D32E4CC041B5B4173A89 /* ChapterTextLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChapterTextLoader.swift; sourceTree = "<group>"; };
-		D3A1A164E392492493687AC9 /* BackgroundTranslationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundTranslationService.swift; sourceTree = "<group>"; };
-		E38E6C0C8EDF498DA61F0279 /* TranslationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranslationManager.swift; sourceTree = "<group>"; };
-		D4266F5E849F4938AF84ADA4 /* FoundationModelsTranslationEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoundationModelsTranslationEngine.swift; sourceTree = "<group>"; };
-		E342A2F4979E45F1941C4235 /* LlamaTranslationEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LlamaTranslationEngine.swift; sourceTree = "<group>"; };
-		AD82B826D0E047DFB5A82E4F /* ReaderTranslationViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReaderTranslationViewModel.swift; sourceTree = "<group>"; };
-		D677B8160D4849B8848BC221 /* TranslationProgressOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranslationProgressOverlayView.swift; sourceTree = "<group>"; };
-		AC9EB49B50E74B47A96EB352 /* ParallelTextView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParallelTextView.swift; sourceTree = "<group>"; };
-		FF5E37BF4DFE49759805FC05 /* TranslationModelListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranslationModelListView.swift; sourceTree = "<group>"; };
+		FC19A6687DE348E792AD57FF /* llama.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = llama.xcframework; path = Frameworks/llama.xcframework; sourceTree = "<group>"; };
 		002C0AC02EC0F44D0071CE82 /* LAPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LAPolicy.swift; sourceTree = "<group>"; };
 		04B48CF72CD6835D00F719D0 /* ShikimoriTracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShikimoriTracker.swift; sourceTree = "<group>"; };
 		04B48CFA2CD6838600F719D0 /* ShikimoriApi.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShikimoriApi.swift; sourceTree = "<group>"; };
@@ -671,6 +669,23 @@
 		91D7BEF92DD7E48400898539 /* Aidoku-MACOS.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "Aidoku-MACOS.xcconfig"; sourceTree = "<group>"; };
 		91D7BEFB2DD7E4BB00898539 /* Aidoku.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Aidoku.xcconfig; sourceTree = "<group>"; };
 		91D7BEFF2DD8881300898539 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		AC9EB49B50E74B47A96EB352 /* ParallelTextView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParallelTextView.swift; sourceTree = "<group>"; };
+		AD82B826D0E047DFB5A82E4F /* ReaderTranslationViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReaderTranslationViewModel.swift; sourceTree = "<group>"; };
+		AF947D3353DF41C69266B97C /* TranslationCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranslationCache.swift; sourceTree = "<group>"; };
+		BDD6D32E4CC041B5B4173A89 /* ChapterTextLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChapterTextLoader.swift; sourceTree = "<group>"; };
+		C349746EBACD4A76AB0FCAE3 /* DeviceMemory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceMemory.swift; sourceTree = "<group>"; };
+		C3923060C39948F2AA1323BB /* TranslationEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranslationEngine.swift; sourceTree = "<group>"; };
+		C4629151AFFD468BA6370281 /* ChunkProcessor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChunkProcessor.swift; sourceTree = "<group>"; };
+		CD9971910FC844A4B3B45DB4 /* TranslationPipeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranslationPipeline.swift; sourceTree = "<group>"; };
+		CE6779A642124A9CA2DF0064 /* TranslationSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranslationSettings.swift; sourceTree = "<group>"; };
+		D3A1A164E392492493687AC9 /* BackgroundTranslationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundTranslationService.swift; sourceTree = "<group>"; };
+		D4266F5E849F4938AF84ADA4 /* FoundationModelsTranslationEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoundationModelsTranslationEngine.swift; sourceTree = "<group>"; };
+		D677B8160D4849B8848BC221 /* TranslationProgressOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranslationProgressOverlayView.swift; sourceTree = "<group>"; };
+		D9DC02E503744F6F8ECD8C3F /* PromptBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PromptBuilder.swift; sourceTree = "<group>"; };
+		DF9024FBE57047A696DEFC0C /* TranslationTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranslationTypes.swift; sourceTree = "<group>"; };
+		E342A2F4979E45F1941C4235 /* LlamaTranslationEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LlamaTranslationEngine.swift; sourceTree = "<group>"; };
+		E38E6C0C8EDF498DA61F0279 /* TranslationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranslationManager.swift; sourceTree = "<group>"; };
+		EC685B9328294651968EA0C6 /* ChapterTranslator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChapterTranslator.swift; sourceTree = "<group>"; };
 		FB0051212FAF053F004B4A6F /* MigrateSelectSeriesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MigrateSelectSeriesView.swift; sourceTree = "<group>"; };
 		FB0051252FAF056E004B4A6F /* MigrateResultsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MigrateResultsView.swift; sourceTree = "<group>"; };
 		FB0051272FB7F91E004B4A6F /* MigrateSingleSearchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MigrateSingleSearchView.swift; sourceTree = "<group>"; };
@@ -1113,6 +1128,8 @@
 		FBFF58902E7F2641009367B7 /* Settings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Settings.swift; sourceTree = "<group>"; };
 		FBFF58922E7F2BEF009367B7 /* SettingView+Environment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingView+Environment.swift"; sourceTree = "<group>"; };
 		FBFF58942E807280009367B7 /* DoneButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoneButton.swift; sourceTree = "<group>"; };
+		FE3F813CF2BE4A47A06F6B04 /* TranslationModelManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranslationModelManager.swift; sourceTree = "<group>"; };
+		FF5E37BF4DFE49759805FC05 /* TranslationModelListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranslationModelListView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -1124,6 +1141,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F0A87845524A4E3C8056CF5A /* llama.xcframework in Frameworks */,
 				FB17114B296770CC00AD523D /* NukeUI in Frameworks */,
 				FB662EDE2DA816CF00007514 /* MarkdownUI in Frameworks */,
 				FB3737D12D17458400AB1551 /* AidokuRunner in Frameworks */,
@@ -1184,6 +1202,46 @@
 				482412592B771E060096788C /* MangaUpdateItemView.swift */,
 			);
 			path = Updates;
+			sourceTree = "<group>";
+		};
+		A2450274537E4603BA971403 /* Translation */ = {
+			isa = PBXGroup;
+			children = (
+				DF9024FBE57047A696DEFC0C /* TranslationTypes.swift */,
+				CE6779A642124A9CA2DF0064 /* TranslationSettings.swift */,
+				C4629151AFFD468BA6370281 /* ChunkProcessor.swift */,
+				D9DC02E503744F6F8ECD8C3F /* PromptBuilder.swift */,
+				C3923060C39948F2AA1323BB /* TranslationEngine.swift */,
+				C349746EBACD4A76AB0FCAE3 /* DeviceMemory.swift */,
+				FE3F813CF2BE4A47A06F6B04 /* TranslationModelManager.swift */,
+				AF947D3353DF41C69266B97C /* TranslationCache.swift */,
+				EC685B9328294651968EA0C6 /* ChapterTranslator.swift */,
+				CD9971910FC844A4B3B45DB4 /* TranslationPipeline.swift */,
+				BDD6D32E4CC041B5B4173A89 /* ChapterTextLoader.swift */,
+				D3A1A164E392492493687AC9 /* BackgroundTranslationService.swift */,
+				E38E6C0C8EDF498DA61F0279 /* TranslationManager.swift */,
+				AB41C0BBCED34E23B7306A22 /* Engines */,
+			);
+			path = Translation;
+			sourceTree = "<group>";
+		};
+		AB41C0BBCED34E23B7306A22 /* Engines */ = {
+			isa = PBXGroup;
+			children = (
+				D4266F5E849F4938AF84ADA4 /* FoundationModelsTranslationEngine.swift */,
+				E342A2F4979E45F1941C4235 /* LlamaTranslationEngine.swift */,
+			);
+			path = Engines;
+			sourceTree = "<group>";
+		};
+		CA1EE89FF7194860A9E988F1 /* Translation */ = {
+			isa = PBXGroup;
+			children = (
+				AD82B826D0E047DFB5A82E4F /* ReaderTranslationViewModel.swift */,
+				D677B8160D4849B8848BC221 /* TranslationProgressOverlayView.swift */,
+				AC9EB49B50E74B47A96EB352 /* ParallelTextView.swift */,
+			);
+			path = Translation;
 			sourceTree = "<group>";
 		};
 		FB0051202FAF01ED004B4A6F /* Migration */ = {
@@ -1487,6 +1545,7 @@
 			isa = PBXGroup;
 			children = (
 				FB4EEBDF27A4F5C1005081A3 /* CloudKit.framework */,
+				FC19A6687DE348E792AD57FF /* llama.xcframework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -2381,46 +2440,6 @@
 			path = Downloads;
 			sourceTree = "<group>";
 		};
-		A2450274537E4603BA971403 /* Translation */ = {
-			isa = PBXGroup;
-			children = (
-				DF9024FBE57047A696DEFC0C /* TranslationTypes.swift */,
-				CE6779A642124A9CA2DF0064 /* TranslationSettings.swift */,
-				C4629151AFFD468BA6370281 /* ChunkProcessor.swift */,
-				D9DC02E503744F6F8ECD8C3F /* PromptBuilder.swift */,
-				C3923060C39948F2AA1323BB /* TranslationEngine.swift */,
-				C349746EBACD4A76AB0FCAE3 /* DeviceMemory.swift */,
-				FE3F813CF2BE4A47A06F6B04 /* TranslationModelManager.swift */,
-				AF947D3353DF41C69266B97C /* TranslationCache.swift */,
-				EC685B9328294651968EA0C6 /* ChapterTranslator.swift */,
-				CD9971910FC844A4B3B45DB4 /* TranslationPipeline.swift */,
-				BDD6D32E4CC041B5B4173A89 /* ChapterTextLoader.swift */,
-				D3A1A164E392492493687AC9 /* BackgroundTranslationService.swift */,
-				E38E6C0C8EDF498DA61F0279 /* TranslationManager.swift */,
-				AB41C0BBCED34E23B7306A22 /* Engines */,
-			);
-			path = Translation;
-			sourceTree = "<group>";
-		};
-		AB41C0BBCED34E23B7306A22 /* Engines */ = {
-			isa = PBXGroup;
-			children = (
-				D4266F5E849F4938AF84ADA4 /* FoundationModelsTranslationEngine.swift */,
-				E342A2F4979E45F1941C4235 /* LlamaTranslationEngine.swift */,
-			);
-			path = Engines;
-			sourceTree = "<group>";
-		};
-		CA1EE89FF7194860A9E988F1 /* Translation */ = {
-			isa = PBXGroup;
-			children = (
-				AD82B826D0E047DFB5A82E4F /* ReaderTranslationViewModel.swift */,
-				D677B8160D4849B8848BC221 /* TranslationProgressOverlayView.swift */,
-				AC9EB49B50E74B47A96EB352 /* ParallelTextView.swift */,
-			);
-			path = Translation;
-			sourceTree = "<group>";
-		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -2430,6 +2449,7 @@
 			buildPhases = (
 				FB1B4831277CE1920056D02C /* Sources */,
 				FB1B4832277CE1920056D02C /* Frameworks */,
+				DF1F6A1DB0A844DE8C640556 /* Embed Frameworks */,
 				FB1B4833277CE1920056D02C /* Resources */,
 				FBED233627C3C4D70095D0C0 /* ShellScript */,
 			);
@@ -3462,7 +3482,6 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Aidoku;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = NO;
-				INFOPLIST_KEY_NSFaceIDUsageDescription = "Aidoku needs FaceID permissions for user-defined settings";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Aidoku needs permission to connect to local Komga and Kavita servers";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Aidoku needs permission to save pages in your photo library";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -3470,7 +3489,7 @@
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
 				INFOPLIST_KEY_UISupportsDocumentBrowser = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -3505,7 +3524,6 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Aidoku;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = NO;
-				INFOPLIST_KEY_NSFaceIDUsageDescription = "Aidoku needs FaceID permissions for user-defined settings";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Aidoku needs permission to connect to local Komga and Kavita servers";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Aidoku needs permission to save pages in your photo library";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -3513,7 +3531,7 @@
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
 				INFOPLIST_KEY_UISupportsDocumentBrowser = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
