@@ -668,8 +668,6 @@
 "AUTO_TRANSLATE_CHAPTERS_TEXT" = "Переводить текстовые главы автоматически при открытии.";
 "PRE_TRANSLATE_NEXT_CHAPTERS" = "Предварительно переводить следующие главы";
 "PRE_TRANSLATE_NEXT_CHAPTERS_TEXT" = "Переводить следующие главы в фоне во время чтения.";
-"CLEAR_TRANSLATION_CACHE" = "Очистить сохранённые переводы";
-"CLEAR_TRANSLATION_CACHE_INFO" = "Переведённые главы хранятся на устройстве, поэтому повторный перевод не требуется.";
 "TRANSLATION_ERROR_ENGINE_UNAVAILABLE" = "На устройстве нет доступной модели перевода.";
 "TRANSLATION_ERROR_EMPTY_CHAPTER" = "В этой главе нет текста для перевода.";
 "TRANSLATION_ERROR_CANCELLED" = "Перевод отменён.";

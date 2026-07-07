@@ -12,11 +12,6 @@ struct TranslationChapterID: Hashable, Codable, Sendable {
     let sourceKey: String
     let mangaKey: String
     let chapterKey: String
-
-    /// Stable file name component (chapter keys can contain arbitrary characters).
-    var fileNameComponent: String {
-        chapterKey.directoryName
-    }
 }
 
 /// How translated content is presented in the reader.

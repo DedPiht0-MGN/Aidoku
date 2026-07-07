@@ -48,6 +48,10 @@ class ReaderTextViewController: BaseViewController {
     private var isReportingProgress = false
     private var lastReportedPage = 0
     private var needsPageCountUpdate = false
+    /// Deferred position restore after translated content swaps: SwiftUI
+    /// hosting heights settle over several layout passes, so the offset is
+    /// re-applied for a few frames.
+    private var pendingTranslationRestore: (sectionIndex: Int, fraction: CGFloat, attempts: Int)?
 
     /// Tracks the last known safe area insets so we can compensate content offset
     /// when bars show/hide with `contentInsetAdjustmentBehavior = .never`.
@@ -219,17 +223,26 @@ class ReaderTextViewController: BaseViewController {
         view.layoutIfNeeded()
 
         if let index = sectionIndex {
-            let startY = sectionContentStartY(at: index)
-            let height = sectionContentHeight(at: index)
-            let screenHeight = scrollView.frame.height
-            if height > screenHeight {
-                scrollView.contentOffset.y = startY + (height - screenHeight) * fraction
-            } else {
-                scrollView.contentOffset.y = startY - scrollView.contentInset.top
-            }
+            applyTranslationRestore(sectionIndex: index, fraction: fraction)
+            // hosting controller heights settle over the next few layout
+            // passes — keep re-applying the offset until they do
+            pendingTranslationRestore = (index, fraction, 4)
+            pendingScrollRestore = true
         }
         needsPageCountUpdate = true
         view.setNeedsLayout()
+    }
+
+    private func applyTranslationRestore(sectionIndex: Int, fraction: CGFloat) {
+        guard sections.indices.contains(sectionIndex) else { return }
+        let startY = sectionContentStartY(at: sectionIndex)
+        let height = sectionContentHeight(at: sectionIndex)
+        let screenHeight = scrollView.frame.height
+        if height > screenHeight {
+            scrollView.contentOffset.y = startY + (height - screenHeight) * fraction
+        } else {
+            scrollView.contentOffset.y = startY - scrollView.contentInset.top
+        }
     }
 
     /// Handles translation state updates (mode/config changes, finished jobs).
@@ -442,6 +455,20 @@ class ReaderTextViewController: BaseViewController {
 
         if needsPageCountUpdate {
             updateEstimatedPageCount()
+        }
+
+        if var restore = pendingTranslationRestore {
+            applyTranslationRestore(sectionIndex: restore.sectionIndex, fraction: restore.fraction)
+            restore.attempts -= 1
+            if restore.attempts <= 0 {
+                pendingTranslationRestore = nil
+                pendingScrollRestore = false
+            } else {
+                pendingTranslationRestore = restore
+                DispatchQueue.main.async { [weak self] in
+                    self?.view.setNeedsLayout()
+                }
+            }
         }
     }
 }

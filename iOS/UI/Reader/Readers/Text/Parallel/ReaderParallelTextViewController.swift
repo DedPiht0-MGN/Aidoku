@@ -311,6 +311,13 @@ class ReaderParallelTextViewController: BaseObservingViewController {
             lastReportedPage = page
             delegate?.setCurrentPage(page, position: saved)
             isRestoringPosition = false
+            // hosting heights settle over the next layout passes — re-apply
+            DispatchQueue.main.async { [weak self] in
+                guard let self, self.chapter == chapter else { return }
+                self.view.layoutIfNeeded()
+                self.setScrollFraction(saved, on: self.originalScrollView)
+                self.setScrollFraction(saved, on: self.translatedScrollView)
+            }
         } else {
             setScrollFraction(0, on: originalScrollView)
             setScrollFraction(0, on: translatedScrollView)

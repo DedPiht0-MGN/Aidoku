@@ -1404,22 +1404,6 @@ extension ReaderViewController {
         #endif
     }
 
-    private func confirmClearTranslationCache() {
-        let alert = UIAlertController(
-            title: NSLocalizedString("CLEAR_TRANSLATION_CACHE"),
-            message: NSLocalizedString("CLEAR_TRANSLATION_CACHE_INFO"),
-            preferredStyle: .alert
-        )
-        alert.addAction(UIAlertAction(title: NSLocalizedString("CLEAR"), style: .destructive) { _ in
-            Task {
-                await TranslationCache.shared.clearAll()
-                NotificationCenter.default.post(name: .translationConfigChanged, object: nil)
-            }
-        })
-        alert.addAction(UIAlertAction(title: NSLocalizedString("CANCEL"), style: .cancel))
-        present(alert, animated: true)
-    }
-
     private func presentTranslationSetupAlert() {
         let alert = UIAlertController(
             title: NSLocalizedString("TRANSLATION_UNAVAILABLE"),
@@ -1527,14 +1511,7 @@ extension ReaderViewController {
             children: languageActions
         )
 
-        let clearCache = UIAction(
-            title: NSLocalizedString("CLEAR_TRANSLATION_CACHE"),
-            image: UIImage(systemName: "trash"),
-            attributes: .destructive
-        ) { [weak self] _ in
-            self?.confirmClearTranslationCache()
-        }
-        let configMenu = UIMenu(options: .displayInline, children: [languageMenu, clearCache])
+        let configMenu = UIMenu(options: .displayInline, children: [languageMenu])
 
         return [modeMenu, actionMenu, automationMenu, configMenu]
     }

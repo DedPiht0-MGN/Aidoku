@@ -788,8 +788,6 @@
 "AUTO_TRANSLATE_CHAPTERS_TEXT" = "Translate text chapters automatically when opened.";
 "PRE_TRANSLATE_NEXT_CHAPTERS" = "Pre-Translate Next Chapters";
 "PRE_TRANSLATE_NEXT_CHAPTERS_TEXT" = "Translate upcoming chapters in the background while reading.";
-"CLEAR_TRANSLATION_CACHE" = "Clear Saved Translations";
-"CLEAR_TRANSLATION_CACHE_INFO" = "Translated chapters are stored on device so they never need to be translated again.";
 "TRANSLATION_ERROR_ENGINE_UNAVAILABLE" = "No translation model is available on this device.";
 "TRANSLATION_ERROR_EMPTY_CHAPTER" = "This chapter has no translatable text.";
 "TRANSLATION_ERROR_CANCELLED" = "Translation was cancelled.";
