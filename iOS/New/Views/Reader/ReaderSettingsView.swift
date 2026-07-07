@@ -194,8 +194,6 @@ struct ReaderSettingsView: View {
                 }
 
                 if reader == .text {
-                    TranslationReaderSettingsSection()
-
                     // Text Reader Settings
                     Section(String(format: NSLocalizedString("%@_EXPERIMENTAL"), NSLocalizedString("TEXT_READER"))) {
                         SettingView(

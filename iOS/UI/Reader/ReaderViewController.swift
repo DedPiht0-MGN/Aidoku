@@ -63,7 +63,7 @@ class ReaderViewController: BaseObservingViewController {
 
     // MARK: - Translation
 
-    private lazy var translationViewModel = ReaderTranslationViewModel(mangaID: manga.uniqueKey)
+    private lazy var translationViewModel = ReaderTranslationViewModel()
     private var lastTranslationChapterKey: String?
 
     private lazy var translateButton: UIBarButtonItem = {
@@ -86,9 +86,6 @@ class ReaderViewController: BaseObservingViewController {
     private lazy var translationOverlayController: UIHostingController<TranslationProgressOverlayView> = {
         let overlay = TranslationProgressOverlayView(
             viewModel: translationViewModel,
-            onOpenTranslation: { [weak self] in
-                self?.setTranslationDisplayMode(.translated)
-            },
             onCancel: { [weak self] in
                 guard let self else { return }
                 TranslationManager.shared.cancelTranslation(id: self.currentTranslationChapterID)
@@ -305,7 +302,6 @@ class ReaderViewController: BaseObservingViewController {
         }
         addObserver(forName: Notification.Name.translationDisplayModeChanged.rawValue) { [weak self] notification in
             guard let self, (notification.object as? String) == self.manga.uniqueKey else { return }
-            self.translationViewModel.refreshMode()
 
             // entering/leaving side-by-side swaps the reader controller
             let isTextReader = self.reader is ReaderTextViewController
@@ -1345,7 +1341,6 @@ extension ReaderViewController {
 
     func setTranslationDisplayMode(_ mode: TranslationDisplayMode) {
         TranslationManager.shared.setDisplayMode(mode, forMangaID: manga.uniqueKey)
-        translationViewModel.refreshMode()
 
         // when switching to a translated mode without a finished translation,
         // start translating right away (checking the disk cache first so an
@@ -1390,7 +1385,6 @@ extension ReaderViewController {
         let source = source
         let manga = manga
         let chapter = chapter
-        translationViewModel.dismissedPromptChapter = nil
         TranslationManager.shared.translateChapter(
             id: currentTranslationChapterID,
             userInitiated: true,
@@ -1398,6 +1392,32 @@ extension ReaderViewController {
                 await ChapterTextLoader.loadText(source: source, manga: manga, chapter: chapter)
             }
         )
+    }
+
+    private func downloadTranslationLanguagePack() {
+        #if canImport(Translation)
+        guard #available(iOS 18.0, *) else { return }
+        Task { @MainActor in
+            let target = Locale.Language(identifier: TranslationSettings.targetLanguage.code)
+            try? await AppleTranslationHost.shared.prepareLanguagePack(target: target)
+        }
+        #endif
+    }
+
+    private func confirmClearTranslationCache() {
+        let alert = UIAlertController(
+            title: NSLocalizedString("CLEAR_TRANSLATION_CACHE"),
+            message: NSLocalizedString("CLEAR_TRANSLATION_CACHE_INFO"),
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: NSLocalizedString("CLEAR"), style: .destructive) { _ in
+            Task {
+                await TranslationCache.shared.clearAll()
+                NotificationCenter.default.post(name: .translationConfigChanged, object: nil)
+            }
+        })
+        alert.addAction(UIAlertAction(title: NSLocalizedString("CANCEL"), style: .cancel))
+        present(alert, animated: true)
     }
 
     private func presentTranslationSetupAlert() {
@@ -1461,6 +1481,16 @@ extension ReaderViewController {
                 self?.startTranslatingCurrentChapter()
             })
         }
+        #if canImport(Translation)
+        if #available(iOS 18.0, *), AppleTranslationEngine.cachedStatus == .downloadable {
+            actionItems.append(UIAction(
+                title: NSLocalizedString("DOWNLOAD_LANGUAGE_PACK"),
+                image: UIImage(systemName: "arrow.down.circle")
+            ) { [weak self] _ in
+                self?.downloadTranslationLanguagePack()
+            })
+        }
+        #endif
         let actionMenu = UIMenu(options: .displayInline, children: actionItems)
 
         // automation toggles
@@ -1497,7 +1527,14 @@ extension ReaderViewController {
             children: languageActions
         )
 
-        let configMenu = UIMenu(options: .displayInline, children: [languageMenu])
+        let clearCache = UIAction(
+            title: NSLocalizedString("CLEAR_TRANSLATION_CACHE"),
+            image: UIImage(systemName: "trash"),
+            attributes: .destructive
+        ) { [weak self] _ in
+            self?.confirmClearTranslationCache()
+        }
+        let configMenu = UIMenu(options: .displayInline, children: [languageMenu, clearCache])
 
         return [modeMenu, actionMenu, automationMenu, configMenu]
     }

@@ -780,7 +780,6 @@
 "RESUME_TRANSLATION" = "Resume Translation";
 "CANCEL_TRANSLATION_%i" = "Cancel Translation (%i%%)";
 "TRANSLATING_CHAPTER" = "Translating chapter…";
-"OPEN_TRANSLATION" = "Open Translation";
 "ORIGINAL_TEXT" = "Original";
 "TRANSLATION_MODE_ORIGINAL" = "Original";
 "TRANSLATION_MODE_TRANSLATED" = "Translation";
@@ -796,12 +795,7 @@
 "TRANSLATION_ERROR_CANCELLED" = "Translation was cancelled.";
 "TRANSLATION_ERROR_GENERATION_%@" = "Translation failed: %@";
 "TRANSLATION_APPLE_TRANSLATE" = "Apple Translate";
-"TRANSLATION_AT_INSTALLED" = "Language pack installed — fast offline translation";
-"TRANSLATION_AT_NEEDS_DOWNLOAD" = "Language pack download required";
-"TRANSLATION_AT_UNSUPPORTED" = "Language pair is not supported";
-"TRANSLATION_AT_REQUIRES_OS" = "Requires iOS 18 or later";
-"DOWNLOAD_LANGUAGE_PACK" = "Download";
+"DOWNLOAD_LANGUAGE_PACK" = "Download Language Pack";
 "TRANSLATION_NOT_READY" = "Translation is not ready yet. Start it from the 🌐 menu.";
 "TRANSLATION_UNAVAILABLE" = "Translation Unavailable";
 "TRANSLATION_UNAVAILABLE_TEXT" = "Translation requires iOS 18 with Apple Translate, and the language pair must be supported.";
-"LANGUAGE_PACK" = "Language Pack";

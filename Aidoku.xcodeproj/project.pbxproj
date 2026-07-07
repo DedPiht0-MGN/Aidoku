@@ -7,7 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		DFB2020CFBEE4A3BA1253C4B /* TranslationReaderSettingsSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF5C3B2049C8442E907160FF /* TranslationReaderSettingsSection.swift */; };
 		B6E9B084587D480998CDF7DF /* ReaderParallelTextViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7D4398570C74FDC9D2A32FA /* ReaderParallelTextViewController.swift */; };
 		C005875AB3E44D398326C1A8 /* AppleTranslationEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2EE0669C04D404180B9BBC3 /* AppleTranslationEngine.swift */; };
 		002C0AC12EC0F44D0071CE82 /* LAPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 002C0AC02EC0F44D0071CE82 /* LAPolicy.swift */; };
@@ -620,7 +619,6 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		FF5C3B2049C8442E907160FF /* TranslationReaderSettingsSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranslationReaderSettingsSection.swift; sourceTree = "<group>"; };
 		F7D4398570C74FDC9D2A32FA /* ReaderParallelTextViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReaderParallelTextViewController.swift; sourceTree = "<group>"; };
 		F2EE0669C04D404180B9BBC3 /* AppleTranslationEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleTranslationEngine.swift; sourceTree = "<group>"; };
 		002C0AC02EC0F44D0071CE82 /* LAPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LAPolicy.swift; sourceTree = "<group>"; };
@@ -1209,7 +1207,6 @@
 			isa = PBXGroup;
 			children = (
 				AD82B826D0E047DFB5A82E4F /* ReaderTranslationViewModel.swift */,
-				FF5C3B2049C8442E907160FF /* TranslationReaderSettingsSection.swift */,
 				D677B8160D4849B8848BC221 /* TranslationProgressOverlayView.swift */,
 			);
 			path = Translation;
@@ -2645,7 +2642,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				DFB2020CFBEE4A3BA1253C4B /* TranslationReaderSettingsSection.swift in Sources */,
 				B6E9B084587D480998CDF7DF /* ReaderParallelTextViewController.swift in Sources */,
 				C005875AB3E44D398326C1A8 /* AppleTranslationEngine.swift in Sources */,
 				CE2B0B91B15D4AD793FC7646 /* TranslationTypes.swift in Sources */,

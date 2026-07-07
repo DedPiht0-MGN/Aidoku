@@ -660,7 +660,6 @@
 "RESUME_TRANSLATION" = "Продолжить перевод";
 "CANCEL_TRANSLATION_%i" = "Отменить перевод (%i%%)";
 "TRANSLATING_CHAPTER" = "Перевод главы…";
-"OPEN_TRANSLATION" = "Открыть перевод";
 "ORIGINAL_TEXT" = "Оригинал";
 "TRANSLATION_MODE_ORIGINAL" = "Оригинал";
 "TRANSLATION_MODE_TRANSLATED" = "Перевод";
@@ -676,12 +675,7 @@
 "TRANSLATION_ERROR_CANCELLED" = "Перевод отменён.";
 "TRANSLATION_ERROR_GENERATION_%@" = "Ошибка перевода: %@";
 "TRANSLATION_APPLE_TRANSLATE" = "Apple Переводчик";
-"TRANSLATION_AT_INSTALLED" = "Языковой пакет установлен — быстрый офлайн-перевод";
-"TRANSLATION_AT_NEEDS_DOWNLOAD" = "Требуется загрузка языкового пакета";
-"TRANSLATION_AT_UNSUPPORTED" = "Языковая пара не поддерживается";
-"TRANSLATION_AT_REQUIRES_OS" = "Требуется iOS 18 или новее";
-"DOWNLOAD_LANGUAGE_PACK" = "Скачать";
+"DOWNLOAD_LANGUAGE_PACK" = "Скачать языковой пакет";
 "TRANSLATION_NOT_READY" = "Перевод ещё не готов. Запустите его из меню 🌐.";
 "TRANSLATION_UNAVAILABLE" = "Перевод недоступен";
 "TRANSLATION_UNAVAILABLE_TEXT" = "Для перевода требуется iOS 18 с Apple Переводчиком, а языковая пара должна поддерживаться.";
-"LANGUAGE_PACK" = "Языковой пакет";
